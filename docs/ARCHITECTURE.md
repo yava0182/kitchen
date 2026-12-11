@@ -161,6 +161,11 @@ Autosave / draft / projects. Отдельный режим задач; не чи
 - `public/server.js` — DEAD (`SERVER-DEAD.md`); `public/catalog_items/` — STALE.
 - Не восстанавливать `public/js/` / `public/index.html` «для удобства».
 
+**Фаза 5 (критерий «готово», 2026-12-11):**
+
+План `admin-room-one-contract` **закрыт** по структуре: один rot/pivot, один живой билдер, sync/зеркала не возвращают dual-path, новый тип через шлюз.  
+Владельцу: `docs/phase5-done-laurent.md`. Ежемесячный type-by-type при живом втором executor — **не путь**.
+
 `public/catalog_items/` — устаревшие копии (`README-STALE.txt`), **не писать** при save (можно удалить папку отдельной задачей).
 
 ### Фундамент сделано (локально, без канонов мм)

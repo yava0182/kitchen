@@ -42,3 +42,8 @@ JSON карточки (`size` / `pos` / `pivot` / `rot`) исполняет **о
 
 См. `.cursor/rules/inheritance-gate-one-build.mdc` + `docs/phase3-inheritance-gate-laurent.md`.  
 Тип без shared контракта / с room-only rot / overlay вместо дерева = **не принято**.
+
+## План one-contract — готов (фаза 5)
+
+Критерии: `docs/phase5-done-laurent.md`.  
+Класс «починим ещё один тип, второй движок оставим» — закрыт.
