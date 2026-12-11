@@ -75,9 +75,9 @@ import { initPriceReportPanel } from './ui/price-report.js';
 
 import { installCabinetLookTuner } from './furniture/room-cabinet-studio.js?v=20261110-lightWipe1';
 import {
-  installIkeaRoomFixtureConsole,
-  maybeAutoRestoreIkeaRoomFixture,
-} from './furniture/ikea-room-fixture.js?v=20261116-cornerReset1';
+  installClodisRoomFixtureConsole,
+  maybeAutoRestoreClodisRoomFixture,
+} from './furniture/clodis-room-fixture.js?v=20261116-cornerReset1';
 import {
   bootRoomDraftAutosave,
   installRoomDraftAutosaveConsole,
@@ -156,21 +156,24 @@ async function initializeApp() {
     window.getRoomStepsConfig = getRoomStepsConfig;
 
     try {
-      installIkeaRoomFixtureConsole();
+      installClodisRoomFixtureConsole();
       installRoomDraftAutosaveConsole();
-      const ikeaRestored = await maybeAutoRestoreIkeaRoomFixture();
+      const fixtureRestored = await maybeAutoRestoreClodisRoomFixture();
       const skipChoice =
-        !!(ikeaRestored && ikeaRestored.ok) ||
+        !!(fixtureRestored && fixtureRestored.ok) ||
         (typeof window !== 'undefined' &&
-          new URLSearchParams(window.location.search).get('ikeaFixture') === '1');
+          (new URLSearchParams(window.location.search).get('clodisFixture') === '1' ||
+            new URLSearchParams(window.location.search).get('ikeaFixture') === '1'));
       await bootRoomDraftAutosave({ skipChoice });
       // Kitchen lighting: refresh cast/receive after furniture appears.
       try {
+        window.__cldClodisKitchenLighting?.refreshShadows?.();
+        window.__cldClodisKitchenLighting?.install?.();
         window.__cldIkeaKitchenLighting?.refreshShadows?.();
         window.__cldIkeaKitchenLighting?.install?.();
       } catch (_) {}
     } catch (e) {
-      console.warn('[IKEA fixture / room-draft] init skipped:', e);
+      console.warn('[Clodis fixture / room-draft] init skipped:', e);
     }
 
     console.log('? Application initialized successfully!');
