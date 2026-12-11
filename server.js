@@ -982,23 +982,27 @@ app.use((req, res, next) => {
     '/ai-pilot/ai_pilot_config.json',
     '/ai-pilot/config.default.json',
   ]);
+  // bootstrap-three ESM: /node_modules/three/* must reach static below (block list otherwise 404s room).
+  const allowNodeModulesThree =
+    p === '/node_modules/three' || p.startsWith('/node_modules/three/');
   if (
-    alwaysBlockedExact.has(p) ||
-    alwaysBlockedPrefix.some((b) => p === b || p.startsWith(b)) ||
-    /(^|\/)\.env($|\.)/i.test(p) ||
-    /(^|\/)ai_pilot\.env$/i.test(p) ||
-    /\.log$/i.test(p) ||
-    /\.mdc$/i.test(p) ||
-    /\.cjs$/i.test(p) ||
-    /\.bak$/i.test(p) ||
-    /\.rollback$/i.test(p) ||
-    /\.orig$/i.test(p) ||
-    /~$/.test(p) ||
-    // бэкапы очистки каталога — не через static
-    /\/catalog_items\/_backups(\/|$)/i.test(p) ||
-    // отладочные дампы в корне репо
-    /(^|\/)(\.|_)?tmp[-_]/i.test(p) ||
-    /-dump\.json$/i.test(p)
+    !allowNodeModulesThree &&
+    (alwaysBlockedExact.has(p) ||
+      alwaysBlockedPrefix.some((b) => p === b || p.startsWith(b)) ||
+      /(^|\/)\.env($|\.)/i.test(p) ||
+      /(^|\/)ai_pilot\.env$/i.test(p) ||
+      /\.log$/i.test(p) ||
+      /\.mdc$/i.test(p) ||
+      /\.cjs$/i.test(p) ||
+      /\.bak$/i.test(p) ||
+      /\.rollback$/i.test(p) ||
+      /\.orig$/i.test(p) ||
+      /~$/.test(p) ||
+      // бэкапы очистки каталога — не через static
+      /\/catalog_items\/_backups(\/|$)/i.test(p) ||
+      // отладочные дампы в корне репо
+      /(^|\/)(\.|_)?tmp[-_]/i.test(p) ||
+      /-dump\.json$/i.test(p))
   ) {
     return res.status(404).end();
   }
