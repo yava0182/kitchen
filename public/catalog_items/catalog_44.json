@@ -49,12 +49,14 @@
         "corner_corpus_span_mm": 1040,
         "corner_return_pos_x": 10,
         "corner_side_inset_mm": 10,
-        "corner_at_start": true
+        "corner_at_start": true,
+        "corner_leg_pos_x": 560,
+        "corner_turn_pos_x": 560
       },
       "clodisJSON": [
         {
           "type": "section",
-          "id": "node_1792483703604_grcxoy03g",
+          "id": "node_1796832383422_gcav3usfc",
           "name": "Секция",
           "active": 1,
           "helpers_visible": 1,
@@ -85,16 +87,16 @@
           "children": [
             {
               "type": "module",
-              "id": "node_1792483703605_1wkyimy2p",
-              "name": "Рабочий стол без дв",
+              "id": "node_1796832383423_srrukbeqq",
+              "name": "Рабочий стол угловой левый без дв",
               "active": 1,
               "size": {
-                "x": "v:corner_corpus_span_mm",
+                "x": "s:x",
                 "y": "s:y",
                 "z": "s:z"
               },
               "pos": {
-                "x": "v:corner_side_inset_mm",
+                "x": 0,
                 "y": 0,
                 "z": 0
               },
@@ -114,12 +116,12 @@
                 "z": 0
               },
               "spec": {
-                "id": "2",
+                "id": "4",
                 "element_type": "catalog_46",
                 "fill_content": {},
                 "linked_item_id": 0,
                 "live_catalog": true,
-                "key": "Рабочий стол без дв"
+                "key": "Рабочий стол угловой левый без дв"
               },
               "children": [],
               "lib": "",
@@ -168,7 +170,7 @@
             },
             {
               "type": "module",
-              "id": "node_1792483703605_vjcxeodl7",
+              "id": "node_1796832383423_mnftzf6o9",
               "name": "Приставка углового левого",
               "active": 1,
               "size": {
@@ -284,7 +286,7 @@
               "topShelfGapMm": 26,
               "forceShelfAboveDrawers": true
             },
-            "id": "zone_mvgelxg1_qqlz"
+            "id": "zone_mxgbm4na_d436"
           }
         ]
       },
@@ -335,7 +337,7 @@
         "children": [
           {
             "type": "section",
-            "id": "node_1792483703604_grcxoy03g",
+            "id": "node_1796832383422_gcav3usfc",
             "name": "Секция",
             "active": 1,
             "helpers_visible": 1,
@@ -366,16 +368,16 @@
             "children": [
               {
                 "type": "module",
-                "id": "node_1792483703605_1wkyimy2p",
-                "name": "Рабочий стол без дв",
+                "id": "node_1796832383423_srrukbeqq",
+                "name": "Рабочий стол угловой левый без дв",
                 "active": 1,
                 "size": {
-                  "x": "v:corner_corpus_span_mm",
+                  "x": "s:x",
                   "y": "s:y",
                   "z": "s:z"
                 },
                 "pos": {
-                  "x": "v:corner_side_inset_mm",
+                  "x": 0,
                   "y": 0,
                   "z": 0
                 },
@@ -395,12 +397,12 @@
                   "z": 0
                 },
                 "spec": {
-                  "id": "2",
+                  "id": "4",
                   "element_type": "catalog_46",
                   "fill_content": {},
                   "linked_item_id": 0,
                   "live_catalog": true,
-                  "key": "Рабочий стол без дв"
+                  "key": "Рабочий стол угловой левый без дв"
                 },
                 "children": [],
                 "lib": "",
@@ -449,7 +451,7 @@
               },
               {
                 "type": "module",
-                "id": "node_1792483703605_vjcxeodl7",
+                "id": "node_1796832383423_mnftzf6o9",
                 "name": "Приставка углового левого",
                 "active": 1,
                 "size": {
@@ -542,76 +544,55 @@
             "h_bottom": 100,
             "h_top": 0,
             "tech_zone_mm": 0,
-            "facade_thickness_mm": 16
+            "facade_thickness_mm": 16,
+            "corner_post_mm": 50,
+            "corner_post_depth_mm": 40,
+            "side_wall_clearance_mm": 10,
+            "corner_return_mm": 550,
+            "corner_return_depth_mm": 40,
+            "corner_return_pos_x": 10,
+            "corner_leg_mm": 490,
+            "corner_corpus_span_mm": 1040,
+            "corner_side_inset_mm": 10,
+            "corner_return_wall_gap_mm": 10,
+            "corner_at_start": 1
           },
           "groups": [
             {
               "id": "grp_mvkwexew_85ri4ts78",
               "name": "Основные",
               "enabled": true,
+              "collapsed": false,
               "vars": [
                 {
                   "id": "var_mvkwexew_9h3wp8qml",
-                  "name": "h_bottom",
                   "key": "h_bottom",
                   "value": 100,
-                  "type": "number",
                   "enabled": true,
-                  "local": 1,
-                  "scope": "module",
-                  "params": {
-                    "min": 0,
-                    "max": "",
-                    "step": 1
-                  }
+                  "scope": "module"
                 },
                 {
                   "id": "var_mvkwexew_kec0dlqtc",
-                  "name": "h_top",
                   "key": "h_top",
                   "value": 0,
-                  "type": "number",
                   "enabled": true,
-                  "local": 1,
-                  "scope": "module",
-                  "params": {
-                    "min": 0,
-                    "max": "",
-                    "step": 1
-                  }
+                  "scope": "module"
                 },
                 {
                   "id": "var_mvkwexew_o80wk8y5a",
-                  "name": "tech_zone_mm",
                   "key": "tech_zone_mm",
                   "value": 0,
-                  "type": "number",
                   "enabled": true,
-                  "local": 1,
-                  "scope": "module",
-                  "params": {
-                    "min": 0,
-                    "max": "",
-                    "step": 1
-                  }
+                  "scope": "module"
                 },
                 {
                   "id": "var_mvkwexew_ff8bgkf3s",
-                  "name": "facade_thickness_mm",
                   "key": "facade_thickness_mm",
                   "value": 16,
-                  "type": "number",
                   "enabled": true,
-                  "local": 1,
-                  "scope": "module",
-                  "params": {
-                    "min": 0,
-                    "max": "",
-                    "step": 1
-                  }
+                  "scope": "module"
                 }
-              ],
-              "collapsed": false
+              ]
             }
           ]
         },
@@ -619,7 +600,7 @@
           "structure": [
             {
               "type": "section",
-              "id": "node_1792483703604_grcxoy03g",
+              "id": "node_1796832383422_gcav3usfc",
               "name": "Секция",
               "active": 1,
               "helpers_visible": 1,
@@ -650,16 +631,16 @@
               "children": [
                 {
                   "type": "module",
-                  "id": "node_1792483703605_1wkyimy2p",
-                  "name": "Рабочий стол без дв",
+                  "id": "node_1796832383423_srrukbeqq",
+                  "name": "Рабочий стол угловой левый без дв",
                   "active": 1,
                   "size": {
-                    "x": "v:corner_corpus_span_mm",
+                    "x": "s:x",
                     "y": "s:y",
                     "z": "s:z"
                   },
                   "pos": {
-                    "x": "v:corner_side_inset_mm",
+                    "x": 0,
                     "y": 0,
                     "z": 0
                   },
@@ -679,12 +660,12 @@
                     "z": 0
                   },
                   "spec": {
-                    "id": "2",
+                    "id": "4",
                     "element_type": "catalog_46",
                     "fill_content": {},
                     "linked_item_id": 0,
                     "live_catalog": true,
-                    "key": "Рабочий стол без дв"
+                    "key": "Рабочий стол угловой левый без дв"
                   },
                   "children": [],
                   "lib": "",
@@ -733,7 +714,7 @@
                 },
                 {
                   "type": "module",
-                  "id": "node_1792483703605_vjcxeodl7",
+                  "id": "node_1796832383423_mnftzf6o9",
                   "name": "Приставка углового левого",
                   "active": 1,
                   "size": {
@@ -828,7 +809,7 @@
             "tree": [
               {
                 "type": "section",
-                "id": "node_1792483703604_grcxoy03g",
+                "id": "node_1796832383422_gcav3usfc",
                 "name": "Секция",
                 "active": 1,
                 "helpers_visible": 1,
@@ -859,16 +840,16 @@
                 "children": [
                   {
                     "type": "module",
-                    "id": "node_1792483703605_1wkyimy2p",
-                    "name": "Рабочий стол без дв",
+                    "id": "node_1796832383423_srrukbeqq",
+                    "name": "Рабочий стол угловой левый без дв",
                     "active": 1,
                     "size": {
-                      "x": "v:corner_corpus_span_mm",
+                      "x": "s:x",
                       "y": "s:y",
                       "z": "s:z"
                     },
                     "pos": {
-                      "x": "v:corner_side_inset_mm",
+                      "x": 0,
                       "y": 0,
                       "z": 0
                     },
@@ -888,12 +869,12 @@
                       "z": 0
                     },
                     "spec": {
-                      "id": "2",
+                      "id": "4",
                       "element_type": "catalog_46",
                       "fill_content": {},
                       "linked_item_id": 0,
                       "live_catalog": true,
-                      "key": "Рабочий стол без дв"
+                      "key": "Рабочий стол угловой левый без дв"
                     },
                     "children": [],
                     "lib": "",
@@ -942,7 +923,7 @@
                   },
                   {
                     "type": "module",
-                    "id": "node_1792483703605_vjcxeodl7",
+                    "id": "node_1796832383423_mnftzf6o9",
                     "name": "Приставка углового левого",
                     "active": 1,
                     "size": {
@@ -1032,7 +1013,44 @@
             ]
           }
         }
-      }
+      },
+      "variables": {
+        "main": {
+          "h_bottom": 100,
+          "h_top": 0,
+          "tech_zone_mm": 0,
+          "facade_thickness_mm": 16,
+          "corner_return_mm": 550,
+          "corner_return_depth_mm": 40,
+          "corner_post_mm": 50,
+          "corner_post_depth_mm": 40,
+          "side_wall_clearance_mm": 10,
+          "corner_return_wall_gap_mm": 10,
+          "corner_leg_mm": 490,
+          "corner_corpus_span_mm": 1040,
+          "corner_return_pos_x": 10,
+          "corner_side_inset_mm": 10,
+          "corner_at_start": true
+        },
+        "groups": []
+      },
+      "short_name": "",
+      "no_intersections_main": "0",
+      "free_rotate": "0",
+      "quick_replace": "0",
+      "hide_sizes_menu": "0",
+      "hide_sizes_catalog": "0",
+      "hide_sizes_scene": "0",
+      "fix_materials": "0",
+      "fit_width": "0",
+      "fit_height": "0",
+      "fit_depth": "0",
+      "intersections_nested_only": "0",
+      "fill_origin_x": "0",
+      "fill_origin_y": "0",
+      "fill_origin_z": "0",
+      "computedValues": {},
+      "priceListPositions": []
     },
     "constructor_structure": {
       "type": "module",
@@ -1040,7 +1058,7 @@
       "children": [
         {
           "type": "section",
-          "id": "node_1792483703604_grcxoy03g",
+          "id": "node_1796832383422_gcav3usfc",
           "name": "Секция",
           "active": 1,
           "helpers_visible": 1,
@@ -1071,16 +1089,16 @@
           "children": [
             {
               "type": "module",
-              "id": "node_1792483703605_1wkyimy2p",
-              "name": "Рабочий стол без дв",
+              "id": "node_1796832383423_srrukbeqq",
+              "name": "Рабочий стол угловой левый без дв",
               "active": 1,
               "size": {
-                "x": "v:corner_corpus_span_mm",
+                "x": "s:x",
                 "y": "s:y",
                 "z": "s:z"
               },
               "pos": {
-                "x": "v:corner_side_inset_mm",
+                "x": 0,
                 "y": 0,
                 "z": 0
               },
@@ -1100,12 +1118,12 @@
                 "z": 0
               },
               "spec": {
-                "id": "2",
+                "id": "4",
                 "element_type": "catalog_46",
                 "fill_content": {},
                 "linked_item_id": 0,
                 "live_catalog": true,
-                "key": "Рабочий стол без дв"
+                "key": "Рабочий стол угловой левый без дв"
               },
               "children": [],
               "lib": "",
@@ -1154,23 +1172,23 @@
             },
             {
               "type": "module",
-              "id": "node_1792483703605_vjcxeodl7",
+              "id": "node_1796832383423_mnftzf6o9",
               "name": "Приставка углового левого",
               "active": 1,
               "size": {
-                "x": "s:x",
-                "y": "s:y",
-                "z": "s:z"
+                "x": "v:corner_return_mm",
+                "y": "s:y - v:h_bottom",
+                "z": "v:corner_return_depth_mm"
               },
               "pos": {
-                "x": 0,
-                "y": 0,
-                "z": "s:z-24"
+                "x": "v:corner_return_pos_x",
+                "y": "v:h_bottom",
+                "z": "s:z"
               },
               "pivot": {
                 "x": -1,
                 "y": -1,
-                "z": 1
+                "z": -1
               },
               "scale": {
                 "x": 1,
@@ -1183,19 +1201,15 @@
                 "z": 0
               },
               "spec": {
-                "orientation": "f",
-                "direction": "z",
-                "side": "front",
-                "material": {
-                  "group": "g0",
-                  "key": "material_2",
-                  "rotated": false,
-                  "fixed": false
-                },
-                "detailTypeId": "front_front",
                 "id": "5",
                 "element_type": "catalog_45",
+                "fill_content": {},
+                "linked_item_id": 0,
                 "live_catalog": true,
+                "can_change": {
+                  "id": 0
+                },
+                "not_load_default": 0,
                 "key": "Приставка углового левого"
               },
               "children": [],
@@ -1241,9 +1255,7 @@
               "comments": "",
               "section_key": "",
               "params_key": "",
-              "layout_role": "corner_return",
-              "material_key": "material_2",
-              "material_group": "g0"
+              "layout_role": "corner_return"
             }
           ]
         }
@@ -1253,76 +1265,55 @@
           "h_bottom": 100,
           "h_top": 0,
           "tech_zone_mm": 0,
-          "facade_thickness_mm": 16
+          "facade_thickness_mm": 16,
+          "corner_post_mm": 50,
+          "corner_post_depth_mm": 40,
+          "side_wall_clearance_mm": 10,
+          "corner_return_mm": 550,
+          "corner_return_depth_mm": 40,
+          "corner_return_pos_x": 10,
+          "corner_leg_mm": 490,
+          "corner_corpus_span_mm": 1040,
+          "corner_side_inset_mm": 10,
+          "corner_return_wall_gap_mm": 10,
+          "corner_at_start": 1
         },
         "groups": [
           {
-            "id": "grp_mvkwexex_cd3yajsmf",
+            "id": "grp_mvkwexew_85ri4ts78",
             "name": "Основные",
             "enabled": true,
+            "collapsed": false,
             "vars": [
               {
-                "id": "var_mvkwexex_c6l1swmci",
-                "name": "h_bottom",
+                "id": "var_mvkwexew_9h3wp8qml",
                 "key": "h_bottom",
                 "value": 100,
-                "type": "number",
                 "enabled": true,
-                "local": 1,
-                "scope": "module",
-                "params": {
-                  "min": 0,
-                  "max": "",
-                  "step": 1
-                }
+                "scope": "module"
               },
               {
-                "id": "var_mvkwexex_ogneem98t",
-                "name": "h_top",
+                "id": "var_mvkwexew_kec0dlqtc",
                 "key": "h_top",
                 "value": 0,
-                "type": "number",
                 "enabled": true,
-                "local": 1,
-                "scope": "module",
-                "params": {
-                  "min": 0,
-                  "max": "",
-                  "step": 1
-                }
+                "scope": "module"
               },
               {
-                "id": "var_mvkwexex_zav5gkfyj",
-                "name": "tech_zone_mm",
+                "id": "var_mvkwexew_o80wk8y5a",
                 "key": "tech_zone_mm",
                 "value": 0,
-                "type": "number",
                 "enabled": true,
-                "local": 1,
-                "scope": "module",
-                "params": {
-                  "min": 0,
-                  "max": "",
-                  "step": 1
-                }
+                "scope": "module"
               },
               {
-                "id": "var_mvkwexex_cb30vb14l",
-                "name": "facade_thickness_mm",
+                "id": "var_mvkwexew_ff8bgkf3s",
                 "key": "facade_thickness_mm",
                 "value": 16,
-                "type": "number",
                 "enabled": true,
-                "local": 1,
-                "scope": "module",
-                "params": {
-                  "min": 0,
-                  "max": "",
-                  "step": 1
-                }
+                "scope": "module"
               }
-            ],
-            "collapsed": false
+            ]
           }
         ]
       },
@@ -1330,7 +1321,7 @@
         "structure": [
           {
             "type": "section",
-            "id": "node_1792483703604_grcxoy03g",
+            "id": "node_1796832383422_gcav3usfc",
             "name": "Секция",
             "active": 1,
             "helpers_visible": 1,
@@ -1361,16 +1352,16 @@
             "children": [
               {
                 "type": "module",
-                "id": "node_1792483703605_1wkyimy2p",
-                "name": "Рабочий стол без дв",
+                "id": "node_1796832383423_srrukbeqq",
+                "name": "Рабочий стол угловой левый без дв",
                 "active": 1,
                 "size": {
-                  "x": "v:corner_corpus_span_mm",
+                  "x": "s:x",
                   "y": "s:y",
                   "z": "s:z"
                 },
                 "pos": {
-                  "x": "v:corner_side_inset_mm",
+                  "x": 0,
                   "y": 0,
                   "z": 0
                 },
@@ -1390,12 +1381,12 @@
                   "z": 0
                 },
                 "spec": {
-                  "id": "2",
+                  "id": "4",
                   "element_type": "catalog_46",
                   "fill_content": {},
                   "linked_item_id": 0,
                   "live_catalog": true,
-                  "key": "Рабочий стол без дв"
+                  "key": "Рабочий стол угловой левый без дв"
                 },
                 "children": [],
                 "lib": "",
@@ -1444,7 +1435,7 @@
               },
               {
                 "type": "module",
-                "id": "node_1792483703605_vjcxeodl7",
+                "id": "node_1796832383423_mnftzf6o9",
                 "name": "Приставка углового левого",
                 "active": 1,
                 "size": {
@@ -1539,7 +1530,7 @@
           "tree": [
             {
               "type": "section",
-              "id": "node_1792483703604_grcxoy03g",
+              "id": "node_1796832383422_gcav3usfc",
               "name": "Секция",
               "active": 1,
               "helpers_visible": 1,
@@ -1570,16 +1561,16 @@
               "children": [
                 {
                   "type": "module",
-                  "id": "node_1792483703605_1wkyimy2p",
-                  "name": "Рабочий стол без дв",
+                  "id": "node_1796832383423_srrukbeqq",
+                  "name": "Рабочий стол угловой левый без дв",
                   "active": 1,
                   "size": {
-                    "x": "v:corner_corpus_span_mm",
+                    "x": "s:x",
                     "y": "s:y",
                     "z": "s:z"
                   },
                   "pos": {
-                    "x": "v:corner_side_inset_mm",
+                    "x": 0,
                     "y": 0,
                     "z": 0
                   },
@@ -1599,12 +1590,12 @@
                     "z": 0
                   },
                   "spec": {
-                    "id": "2",
+                    "id": "4",
                     "element_type": "catalog_46",
                     "fill_content": {},
                     "linked_item_id": 0,
                     "live_catalog": true,
-                    "key": "Рабочий стол без дв"
+                    "key": "Рабочий стол угловой левый без дв"
                   },
                   "children": [],
                   "lib": "",
@@ -1653,7 +1644,7 @@
                 },
                 {
                   "type": "module",
-                  "id": "node_1792483703605_vjcxeodl7",
+                  "id": "node_1796832383423_mnftzf6o9",
                   "name": "Приставка углового левого",
                   "active": 1,
                   "size": {
@@ -1747,7 +1738,7 @@
     "clodisJSON": [
       {
         "type": "section",
-        "id": "node_1792483703604_grcxoy03g",
+        "id": "node_1796832383422_gcav3usfc",
         "name": "Секция",
         "active": 1,
         "helpers_visible": 1,
@@ -1778,16 +1769,16 @@
         "children": [
           {
             "type": "module",
-            "id": "node_1792483703605_1wkyimy2p",
-            "name": "Рабочий стол без дв",
+            "id": "node_1796832383423_srrukbeqq",
+            "name": "Рабочий стол угловой левый без дв",
             "active": 1,
             "size": {
-              "x": "v:corner_corpus_span_mm",
+              "x": "s:x",
               "y": "s:y",
               "z": "s:z"
             },
             "pos": {
-              "x": "v:corner_side_inset_mm",
+              "x": 0,
               "y": 0,
               "z": 0
             },
@@ -1807,12 +1798,12 @@
               "z": 0
             },
             "spec": {
-              "id": "2",
+              "id": "4",
               "element_type": "catalog_46",
               "fill_content": {},
               "linked_item_id": 0,
               "live_catalog": true,
-              "key": "Рабочий стол без дв"
+              "key": "Рабочий стол угловой левый без дв"
             },
             "children": [],
             "lib": "",
@@ -1861,7 +1852,7 @@
           },
           {
             "type": "module",
-            "id": "node_1792483703605_vjcxeodl7",
+            "id": "node_1796832383423_mnftzf6o9",
             "name": "Приставка углового левого",
             "active": 1,
             "size": {
@@ -1951,7 +1942,44 @@
     ],
     "id": 1,
     "icon": "/files/catalog_icons/catalog_icon_1_1792657443860_1792657443867.png",
-    "iconAspect": "low"
+    "iconAspect": "low",
+    "variables": {
+      "main": {
+        "h_bottom": 100,
+        "h_top": 0,
+        "tech_zone_mm": 0,
+        "facade_thickness_mm": 16,
+        "corner_return_mm": 550,
+        "corner_return_depth_mm": 40,
+        "corner_post_mm": 50,
+        "corner_post_depth_mm": 40,
+        "side_wall_clearance_mm": 10,
+        "corner_return_wall_gap_mm": 10,
+        "corner_leg_mm": 490,
+        "corner_corpus_span_mm": 1040,
+        "corner_return_pos_x": 10,
+        "corner_side_inset_mm": 10,
+        "corner_at_start": true
+      },
+      "groups": []
+    },
+    "clodisVariables": {
+      "h_bottom": 100,
+      "h_top": 0,
+      "tech_zone_mm": 0,
+      "facade_thickness_mm": 16,
+      "corner_return_mm": 550,
+      "corner_return_depth_mm": 40,
+      "corner_post_mm": 50,
+      "corner_post_depth_mm": 40,
+      "side_wall_clearance_mm": 10,
+      "corner_return_wall_gap_mm": 10,
+      "corner_leg_mm": 490,
+      "corner_corpus_span_mm": 1040,
+      "corner_return_pos_x": 10,
+      "corner_side_inset_mm": 10,
+      "corner_at_start": true
+    }
   },
   {
     "catalog_type": "catalog_44",
@@ -2043,12 +2071,12 @@
               "name": "Рабочий стол без дв",
               "active": 1,
               "size": {
-                "x": "v:corner_corpus_span_mm",
+                "x": "s:x",
                 "y": "s:y",
                 "z": "s:z"
               },
               "pos": {
-                "x": "v:corner_side_inset_mm",
+                "x": 0,
                 "y": 0,
                 "z": 0
               },
@@ -2324,12 +2352,12 @@
                 "name": "Рабочий стол без дв",
                 "active": 1,
                 "size": {
-                  "x": "v:corner_corpus_span_mm",
+                  "x": "s:x",
                   "y": "s:y",
                   "z": "s:z"
                 },
                 "pos": {
-                  "x": "v:corner_side_inset_mm",
+                  "x": 0,
                   "y": 0,
                   "z": 0
                 },
@@ -2366,7 +2394,21 @@
                 "helpers_visible": 1,
                 "variables": {
                   "visible": 1,
-                  "main": {}
+                  "main": {
+                    "h_bottom": 100,
+                    "h_top": 0,
+                    "tech_zone_mm": 0,
+                    "facade_thickness_mm": 16,
+                    "tabletop_thickness_mm": 38,
+                    "depth_tabletop": 600,
+                    "front_countertop_overhang": 40,
+                    "corner_leg_mm": 490,
+                    "corner_return_mm": 550,
+                    "corner_return_pos_x": 490,
+                    "corner_return_depth_mm": 40,
+                    "corner_side_inset_mm": 10,
+                    "corner_at_start": false
+                  }
                 },
                 "interaction": {
                   "auto_rotation": 1,
@@ -2608,12 +2650,12 @@
                   "name": "Рабочий стол без дв",
                   "active": 1,
                   "size": {
-                    "x": "v:corner_corpus_span_mm",
+                    "x": "s:x",
                     "y": "s:y",
                     "z": "s:z"
                   },
                   "pos": {
-                    "x": "v:corner_side_inset_mm",
+                    "x": 0,
                     "y": 0,
                     "z": 0
                   },
@@ -2817,12 +2859,12 @@
                     "name": "Рабочий стол без дв",
                     "active": 1,
                     "size": {
-                      "x": "v:corner_corpus_span_mm",
+                      "x": "s:x",
                       "y": "s:y",
                       "z": "s:z"
                     },
                     "pos": {
-                      "x": "v:corner_side_inset_mm",
+                      "x": 0,
                       "y": 0,
                       "z": 0
                     },
@@ -2859,7 +2901,21 @@
                     "helpers_visible": 1,
                     "variables": {
                       "visible": 1,
-                      "main": {}
+                      "main": {
+                        "h_bottom": 100,
+                        "h_top": 0,
+                        "tech_zone_mm": 0,
+                        "facade_thickness_mm": 16,
+                        "tabletop_thickness_mm": 38,
+                        "depth_tabletop": 600,
+                        "front_countertop_overhang": 40,
+                        "corner_leg_mm": 490,
+                        "corner_return_mm": 550,
+                        "corner_return_pos_x": 490,
+                        "corner_return_depth_mm": 40,
+                        "corner_side_inset_mm": 10,
+                        "corner_at_start": false
+                      }
                     },
                     "interaction": {
                       "auto_rotation": 1,
@@ -2986,6 +3042,26 @@
             ]
           }
         }
+      },
+      "variables": {
+        "main": {
+          "h_bottom": 100,
+          "h_top": 0,
+          "tech_zone_mm": 0,
+          "facade_thickness_mm": 16,
+          "corner_return_mm": 550,
+          "corner_return_depth_mm": 40,
+          "corner_post_mm": 50,
+          "corner_post_depth_mm": 40,
+          "side_wall_clearance_mm": 10,
+          "corner_return_wall_gap_mm": 10,
+          "corner_leg_mm": 490,
+          "corner_corpus_span_mm": 1040,
+          "corner_return_pos_x": 490,
+          "corner_side_inset_mm": 0,
+          "corner_at_start": false
+        },
+        "groups": []
       }
     },
     "constructor_structure": {
@@ -3029,12 +3105,12 @@
               "name": "Рабочий стол без дв",
               "active": 1,
               "size": {
-                "x": "v:corner_corpus_span_mm",
+                "x": "s:x",
                 "y": "s:y",
                 "z": "s:z"
               },
               "pos": {
-                "x": "v:corner_side_inset_mm",
+                "x": 0,
                 "y": 0,
                 "z": 0
               },
@@ -3071,7 +3147,21 @@
               "helpers_visible": 1,
               "variables": {
                 "visible": 1,
-                "main": {}
+                "main": {
+                  "h_bottom": 100,
+                  "h_top": 0,
+                  "tech_zone_mm": 0,
+                  "facade_thickness_mm": 16,
+                  "tabletop_thickness_mm": 38,
+                  "depth_tabletop": 600,
+                  "front_countertop_overhang": 40,
+                  "corner_leg_mm": 490,
+                  "corner_return_mm": 550,
+                  "corner_return_pos_x": 490,
+                  "corner_return_depth_mm": 40,
+                  "corner_side_inset_mm": 10,
+                  "corner_at_start": false
+                }
               },
               "interaction": {
                 "auto_rotation": 1,
@@ -3112,19 +3202,19 @@
               "name": "Приставка углового правая",
               "active": 1,
               "size": {
-                "x": "s:x",
-                "y": "s:y",
-                "z": "s:z"
+                "x": "v:corner_return_mm",
+                "y": "s:y - v:h_bottom",
+                "z": "v:corner_return_depth_mm"
               },
               "pos": {
-                "x": 0,
-                "y": 0,
-                "z": "s:z-24"
+                "x": "v:corner_return_pos_x",
+                "y": "v:h_bottom",
+                "z": "s:z"
               },
               "pivot": {
                 "x": -1,
                 "y": -1,
-                "z": 1
+                "z": -1
               },
               "scale": {
                 "x": 1,
@@ -3137,19 +3227,15 @@
                 "z": 0
               },
               "spec": {
-                "orientation": "f",
-                "direction": "z",
-                "side": "front",
-                "material": {
-                  "group": "g0",
-                  "key": "material_2",
-                  "rotated": false,
-                  "fixed": false
-                },
-                "detailTypeId": "front_front",
                 "id": "6",
                 "element_type": "catalog_45",
+                "fill_content": {},
+                "linked_item_id": 0,
                 "live_catalog": true,
+                "can_change": {
+                  "id": 0
+                },
+                "not_load_default": 0,
                 "key": "Приставка углового правая"
               },
               "children": [],
@@ -3195,9 +3281,7 @@
               "comments": "",
               "section_key": "",
               "params_key": "",
-              "layout_role": "corner_return",
-              "material_key": "material_2",
-              "material_group": "g0"
+              "layout_role": "corner_return"
             }
           ]
         }
@@ -3211,12 +3295,12 @@
         },
         "groups": [
           {
-            "id": "grp_mvkwexex_dljqdpev6",
+            "id": "grp_mvkwexex_6f07si7p1",
             "name": "Основные",
             "enabled": true,
             "vars": [
               {
-                "id": "var_mvkwexex_moigktsm0",
+                "id": "var_mvkwexex_h8y98xofs",
                 "name": "h_bottom",
                 "key": "h_bottom",
                 "value": 100,
@@ -3231,7 +3315,7 @@
                 }
               },
               {
-                "id": "var_mvkwexex_bc2um4e6y",
+                "id": "var_mvkwexex_b83sif40p",
                 "name": "h_top",
                 "key": "h_top",
                 "value": 0,
@@ -3246,7 +3330,7 @@
                 }
               },
               {
-                "id": "var_mvkwexex_puzx4cgzp",
+                "id": "var_mvkwexex_stczxnw2o",
                 "name": "tech_zone_mm",
                 "key": "tech_zone_mm",
                 "value": 0,
@@ -3261,7 +3345,7 @@
                 }
               },
               {
-                "id": "var_mvkwexex_9ltctd7q7",
+                "id": "var_mvkwexex_gx1ugpcta",
                 "name": "facade_thickness_mm",
                 "key": "facade_thickness_mm",
                 "value": 16,
@@ -3319,12 +3403,12 @@
                 "name": "Рабочий стол без дв",
                 "active": 1,
                 "size": {
-                  "x": "v:corner_corpus_span_mm",
+                  "x": "s:x",
                   "y": "s:y",
                   "z": "s:z"
                 },
                 "pos": {
-                  "x": "v:corner_side_inset_mm",
+                  "x": 0,
                   "y": 0,
                   "z": 0
                 },
@@ -3528,12 +3612,12 @@
                   "name": "Рабочий стол без дв",
                   "active": 1,
                   "size": {
-                    "x": "v:corner_corpus_span_mm",
+                    "x": "s:x",
                     "y": "s:y",
                     "z": "s:z"
                   },
                   "pos": {
-                    "x": "v:corner_side_inset_mm",
+                    "x": 0,
                     "y": 0,
                     "z": 0
                   },
@@ -3570,7 +3654,21 @@
                   "helpers_visible": 1,
                   "variables": {
                     "visible": 1,
-                    "main": {}
+                    "main": {
+                      "h_bottom": 100,
+                      "h_top": 0,
+                      "tech_zone_mm": 0,
+                      "facade_thickness_mm": 16,
+                      "tabletop_thickness_mm": 38,
+                      "depth_tabletop": 600,
+                      "front_countertop_overhang": 40,
+                      "corner_leg_mm": 490,
+                      "corner_return_mm": 550,
+                      "corner_return_pos_x": 490,
+                      "corner_return_depth_mm": 40,
+                      "corner_side_inset_mm": 10,
+                      "corner_at_start": false
+                    }
                   },
                   "interaction": {
                     "auto_rotation": 1,
@@ -3736,12 +3834,12 @@
             "name": "Рабочий стол без дв",
             "active": 1,
             "size": {
-              "x": "v:corner_corpus_span_mm",
+              "x": "s:x",
               "y": "s:y",
               "z": "s:z"
             },
             "pos": {
-              "x": "v:corner_side_inset_mm",
+              "x": 0,
               "y": 0,
               "z": 0
             },
@@ -3905,6 +4003,43 @@
     ],
     "id": 2,
     "icon": "/files/catalog_icons/catalog_icon_2_1792657422871_1792657422893.png",
-    "iconAspect": "low"
+    "iconAspect": "low",
+    "variables": {
+      "main": {
+        "h_bottom": 100,
+        "h_top": 0,
+        "tech_zone_mm": 0,
+        "facade_thickness_mm": 16,
+        "corner_return_mm": 550,
+        "corner_return_depth_mm": 40,
+        "corner_post_mm": 50,
+        "corner_post_depth_mm": 40,
+        "side_wall_clearance_mm": 10,
+        "corner_return_wall_gap_mm": 10,
+        "corner_leg_mm": 490,
+        "corner_corpus_span_mm": 1040,
+        "corner_return_pos_x": 490,
+        "corner_side_inset_mm": 0,
+        "corner_at_start": false
+      },
+      "groups": []
+    },
+    "clodisVariables": {
+      "h_bottom": 100,
+      "h_top": 0,
+      "tech_zone_mm": 0,
+      "facade_thickness_mm": 16,
+      "corner_return_mm": 550,
+      "corner_return_depth_mm": 40,
+      "corner_post_mm": 50,
+      "corner_post_depth_mm": 40,
+      "side_wall_clearance_mm": 10,
+      "corner_return_wall_gap_mm": 10,
+      "corner_leg_mm": 490,
+      "corner_corpus_span_mm": 1040,
+      "corner_return_pos_x": 490,
+      "corner_side_inset_mm": 0,
+      "corner_at_start": false
+    }
   }
 ]

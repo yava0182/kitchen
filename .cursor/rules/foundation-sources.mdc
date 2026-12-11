@@ -14,7 +14,7 @@ alwaysApply: true
 | API / static / upload / save | `server.js` (старт: `server-dev.js`) |
 | Vite | `vite.config.ts` |
 | Карта архитектуры | `docs/ARCHITECTURE.md` |
-| Карточки каталога | `catalog_items/*.json` через save (зеркало `public/catalog_items/` пишет сервер) |
+| Карточки каталога | `catalog_items/*.json` через save (не `public/catalog_items/`) |
 | Конструктор iframe | **`js/constructor/constructor-clodis.js`** (канон A, 2026-12-11) |
 | Билдер комнаты | **`js/ClodisBuilder-builderScale2.js`** (грузит `index.html`) |
 
@@ -23,7 +23,11 @@ alwaysApply: true
 - `src/constructor-clodis.js` — **STALE** (без one-build); см. `src/CONSTRUCTOR-STALE.md`
 - `npm run sync:constructor-clodis` — **заблокирован** (затирал бы канон из stale `src/`)
 - `js/ClodisBuilder.js` — **OBSOLETE** twin; не править (живой — `builderScale2`)
-- `public/server.js` — **DEAD MIRROR**, не API
+- `public/server.js` — **DEAD MIRROR**, не API (см. `public/SERVER-DEAD.md`)
+- `public/catalog_items/` — **STALE**; канон `catalog_items/` + API
+- `public/js/`, `public/index.html` — **сняты** (фаза 4); не восстанавливать зеркала кода/HTML
+- `npm run sync:public:admin` — не нужен (мёртвые копии)
+- Карта: `public/README-CANON.md`
 - `server-db.js` — **OBSOLETE**
 - `_checkpoint_*`, `.bak`, `.rollback`, `.tmp-*` — не рабочий код
 - Править только `public/catalog_items/` в обход `saveCatalogItems` — комната и канон разъедутся

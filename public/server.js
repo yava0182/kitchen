@@ -1,5 +1,6 @@
 /**
  * !!! DEAD MIRROR — НЕ ПРАВИТЬ, НЕ ЗАПУСКАТЬ !!!
+ * Фаза 4 one-contract (2026-12-11). См. public/SERVER-DEAD.md и public/README-CANON.md.
  * Канон сервера: D:\Clodis-Kitchen\server.js (+ server-dev.js → import server.js).
  * Этот файл в public/ — устаревшая копия; правки сюда не попадают в API :8101.
  *

@@ -72,7 +72,7 @@ Autosave / draft / projects. Отдельный режим задач; не чи
 | Что | Зачем |
 |-----|--------|
 | `_checkpoint_*`, `.bak`, `.rollback` | Страховка / мусор — не рабочий код |
-| `public/js/*` зеркала | Не второй источник правды |
+| `public/js/*` / `public/index.html` | **Сняты (фаза 4)** — не восстанавливать; карта `public/README-CANON.md` |
 | `public/server.js` | **DEAD MIRROR** — канон `server.js` |
 | `server-db.js` | **OBSOLETE** — не `dev:server` |
 | `?v=bust` в ESM import | Временный костыль кэша; не плодить разные bust на один модуль |
@@ -153,6 +153,13 @@ Autosave / draft / projects. Отдельный режим задач; не чи
 **Запрещено:** подкручивать mm / знак `rot` только в комнате «под скрин».  
 Расхождение админ≠комната = баг shared build, не «вторая геометрия».  
 Правило агента: `.cursor/rules/one-build-admin-room.mdc`.
+
+**Фаза 4 (зеркала `public/`, 2026-12-11):**
+
+- Карта: `public/README-CANON.md` — что static-канон, что ловушка.
+- Удалены ловушки: `public/index.html` (чужой bust), `public/js/*` (перекрывали живой `js/`), HTML/JS зеркала админки в `public/`.
+- `public/server.js` — DEAD (`SERVER-DEAD.md`); `public/catalog_items/` — STALE.
+- Не восстанавливать `public/js/` / `public/index.html` «для удобства».
 
 `public/catalog_items/` — устаревшие копии (`README-STALE.txt`), **не писать** при save (можно удалить папку отдельной задачей).
 
