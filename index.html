@@ -8,7 +8,7 @@
     (function () {
       // Единственный bust комнаты. Меняет агент при правках JS комнаты — не руками в URL.
       // Раньше location.replace затирал любой ?v=… обратно на worktop3 > «вставил pp4 — всё равно worktop3».
-      var bust = '20261211-ppScrub1';
+      var bust = '20261211-roomFix1';
       var q = new URLSearchParams(location.search);
       if (q.get('v') !== bust) {
         q.set('v', bust);

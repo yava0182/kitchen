@@ -315,7 +315,10 @@ function isCorpusShellMeshForLayout(obj, opts = {}) {
   if (ud.isFacade && !ud.isBody) return false;
   // Сначала роли предков: иначе isBody у стен приставки попадает в Z-scale корпуса.
   if (isUnderLayoutRoles(obj, ['top', 'corner_post'])) return false;
-  if (opts.forDepthScale && isUnderLayoutRoles(obj, ['corner_return'])) return false;
+  // Depth-stack: только корпус. Приставка и цоколь (поворот до Z=Dwt) не задают перед.
+  if (opts.forDepthScale && isUnderLayoutRoles(obj, ['corner_return', 'plinth'])) {
+    return false;
+  }
   // Столешка без layout_role:top (старые карточки) — не в corpus Z.
   if (opts.forDepthScale) {
     let pTt = obj;
@@ -334,7 +337,7 @@ function isCorpusShellMeshForLayout(obj, opts = {}) {
     const lr = String(p.userData?.layoutRole || '').toLowerCase();
     if (lr === 'top') return false;
     if (lr === 'corner_post') return false;
-    if (opts.forDepthScale && lr === 'corner_return') return false;
+    if (opts.forDepthScale && (lr === 'corner_return' || lr === 'plinth')) return false;
     // corner_return в layout X (соседи / спец-ячейка); в forDepthScale уже отсечён выше.
     if (
       ['plinth', 'corpus', 'corpus_antresol', 'service', 'corner_return'].includes(lr)
@@ -349,7 +352,7 @@ function isCorpusShellMeshForLayout(obj, opts = {}) {
 /**
  * Bbox корпуса для посадки тумбы в зону (без facades и без верхней крышки s:x).
  * @param {THREE.Object3D} root
- * @param {{ forDepthScale?: boolean }} [opts] forDepthScale — без corner_return (не жать Z).
+ * @param {{ forDepthScale?: boolean }} [opts] forDepthScale — без corner_return/plinth (не жать Z).
  * @returns {THREE.Box3}
  */
 export function computeFurnitureCorpusLayoutWorldBBoxNoAo(root, opts = {}) {
