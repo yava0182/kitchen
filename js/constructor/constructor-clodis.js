@@ -3038,7 +3038,7 @@ function __cldInferFileToSceneScaleFactor(root, spec, assetMeta) {
 }
 
 /**
- * Как у {@link CabinetModelNode._build_spec}: перевод единиц файла → сцена и множитель из каталога
+ * Как у {@link CldModelNode._build_spec}: перевод единиц файла → сцена и множитель из каталога
  * (`params.scale` в формате админки: 100 = 100%). Без этого превью #models3d и конструктор расходятся.
  */
 function _m3ApplyImportAndCatalogScaleToPreviewContent(content, modelParams, assetMeta) {
@@ -3106,7 +3106,7 @@ function _m3ApplyImportAndCatalogScaleToPreviewContent(content, modelParams, ass
  * она всегда растягивала модель к рамке (720/600/600), из‑за чего любые правки в SketchUp
  * и каталожный `params.scale` не были видны: импорт давал 60 мм, потом fit‑to‑frame
  * множил обратно до ~610 мм. Теперь поведение совпадает с конструктором
- * ({@link CabinetModelNode._build_spec}): применяем импорт единиц + каталожный масштаб
+ * ({@link CldModelNode._build_spec}): применяем импорт единиц + каталожный масштаб
  * и **только центрируем**. Если в каталоге указан `preview_ref_mm` — вписываем в этот бокс.
  */
 function _fitM3PreviewModelContent(content, modelParams, assetMeta) {
@@ -4881,7 +4881,7 @@ function __cldFixPlinthLegDepthExprs(rootNode) {
   }
 }
 
-class CabinetNode extends THREE.Group {
+class CldNode extends THREE.Group {
   constructor(params = {}, parentParams = { root: null, parent: null, path: '0', local_parent: null }) {
     super();
     this.userData.parent_params = parentParams;
@@ -5379,7 +5379,7 @@ class CabinetNode extends THREE.Group {
     // строились корректно (иначе пустой children и ничего не рендерится).
     childrenParams = this._expandCatalogModules(childrenParams);
 
-    /** Для секций: логические дети (CabinetNode), нужны reparent петли → __animator_swing. */
+    /** Для секций: логические дети (CldNode), нужны reparent петли → __animator_swing. */
     this.userData.cabinet_child_nodes = [];
 
     for (let i = 0; i < childrenParams.length; i++) {
@@ -5392,7 +5392,7 @@ class CabinetNode extends THREE.Group {
       let nodeParams = { ...cp };
       if (cp.type === 'module' && !this.userData.is_root) {
         if (__cldIsFlatCatalogShelfSpec(cp.spec, cp)) {
-          Ctor = item_types['fill_module'] || CabinetFillNode;
+          Ctor = item_types['fill_module'] || CldFillNode;
           nodeParams = __cldNormalizeFlatCatalogShelfModuleParams(cp);
           nodeParams.type = 'module';
         } else if (__cldIsCatalogLinkedModuleSpec(cp.spec)) {
@@ -5400,7 +5400,7 @@ class CabinetNode extends THREE.Group {
           nodeParams = deepMerge(defParams.catalog_module || {}, cp);
           nodeParams.type = 'module';
         } else {
-          Ctor = item_types['fill_module'] || CabinetFillNode;
+          Ctor = item_types['fill_module'] || CldFillNode;
           nodeParams = deepMerge(defParams['fill_module'] || {}, cp);
           nodeParams.type = 'module';
         }
@@ -6019,7 +6019,7 @@ class CabinetNode extends THREE.Group {
         // (from:0 → doorH/2), и визуально половинки "разъезжаются" по Y.
         if (acc.__cldPreferCatalogHingeModule === true) return;
         try {
-          const sec = __cldFindAncestorCabinetSectionNode(this.userData?.parent || null);
+          const sec = __cldFindAncestorSectionNode(this.userData?.parent || null);
           if (sec && __cldSectionHasDirectHingeModule(sec)) return;
         } catch (_) {}
         this._buildHingesForFacade(acc);
@@ -6448,7 +6448,7 @@ function __cldAncestorObjectWithDoorSwingFrom(fromObj) {
 
 // Логика «петля в фасад» (reparent в swing/carcase) полностью удалена по запросу.
 
-class CabinetSectionNode extends CabinetNode {
+class CldSectionNode extends CldNode {
   // Реф: CabinetSection._build_spec пустой — геометрия секции только в _build_helpers.
   // Исключение: виртуальный бок в превью «Петли по ролям» — обычная непрозрачная панель
   // (как стенка). Ghost (transparent + depthWrite:false) ломал depth у фасада → «стекло».
@@ -6688,7 +6688,7 @@ class CabinetSectionNode extends CabinetNode {
    * Каталог петли (catalog_31): под модулем две ветки — `hinge_animator` (фасадная
    * половина + ось) и секция с «Петля накладная корпус». Раньше сюда attach-или весь
    * модуль — корпусная часть ошибочно ехала с фасадом. Переносим только узлы
-   * CabinetAnimatorNode с id `hinge_animator`; без них — фолбэк attach всего модуля.
+   * CldAnimatorNode с id `hinge_animator`; без них — фолбэк attach всего модуля.
    */
   _setupHingeModuleSwingReparent() {
     const kids = this.userData?.cabinet_child_nodes;
@@ -6697,7 +6697,7 @@ class CabinetSectionNode extends CabinetNode {
     let animatorObj = null;
     // Сначала ищем __door_swing двери (rotate+facade), не hinge_animator.
     for (const k of kids) {
-      if (!k || !(k instanceof CabinetAnimatorNode)) continue;
+      if (!k || !(k instanceof CldAnimatorNode)) continue;
       const own = k.userData?.own_object;
       const swing = own?.getObjectByName('__door_swing');
       if (swing?.userData?.cldDoorSwing) {
@@ -6707,7 +6707,7 @@ class CabinetSectionNode extends CabinetNode {
     }
     if (!animatorObj) {
       for (const k of kids) {
-        if (!k || !(k instanceof CabinetAnimatorNode)) continue;
+        if (!k || !(k instanceof CldAnimatorNode)) continue;
         if (_cldIsHingeCupAnimatorNode(k)) continue;
         const own = k.userData?.own_object;
         const swing = own?.getObjectByName('__door_swing');
@@ -6774,9 +6774,9 @@ class CabinetSectionNode extends CabinetNode {
  *    секции, а событие on_after_build безопасно (если не задано, не вызывается).
  */
 /** Реф: class Module extends CabinetSection — каталожный module, подсветка при выборе как у секции. */
-class CatalogModuleNode extends CabinetSectionNode {}
+class CatalogModuleNode extends CldSectionNode {}
 
-class CabinetFillSectionNode extends CabinetSectionNode {
+class CldFillSectionNode extends CldSectionNode {
   _before_params(params) {
     super._before_params(params);
     if (!params.type) params.type = 'fill_section';
@@ -6834,7 +6834,7 @@ function __cldExpandFillContent(treeArr, fillContent) {
   treeArr.forEach(walk);
 }
 
-class CabinetWallNode extends CabinetNode {
+class CldWallNode extends CldNode {
   _build_size() {
     const p = this.config;
     const c = this.calculated.c_object;
@@ -7433,14 +7433,14 @@ class CabinetWallNode extends CabinetNode {
 // еренс: — _show_helpers_edges / _hide_helpers_edges только для деталей
 // Референс: remove(helpers_edges) — объект физически убирается из дерева сцены.
 // CSS2DRenderer не обходит helpers_edges, когда их нет в дереве. У нас visible=false оставлял объект в сцене.
-CabinetWallNode.prototype._show_helpers_edges = function() {
+CldWallNode.prototype._show_helpers_edges = function() {
   const edges = this.userData.helpers_edges;
   if (!edges) return;
   const parent = this.userData.helpers;
   if (parent && !edges.parent) parent.add(edges);
 };
 
-CabinetWallNode.prototype._hide_helpers_edges = function() {
+CldWallNode.prototype._hide_helpers_edges = function() {
   const edges = this.userData.helpers_edges;
   if (!edges) return;
   // Референс: remove() — объект убирается из дерева. Плюс явно удаляем DOM-элементы
@@ -7451,13 +7451,13 @@ CabinetWallNode.prototype._hide_helpers_edges = function() {
   if (edges.parent) edges.parent.remove(edges);
 };
 
-CabinetWallNode.prototype._hide_helpers = function() {
+CldWallNode.prototype._hide_helpers = function() {
   if (this.userData.helpers) this.userData.helpers.visible = false;
   this._hide_helpers_edges && this._hide_helpers_edges();
 };
 
 // Фасад (цоколь, топ) — фронтальная панель
-class CabinetFacadeNode extends CabinetNode {
+class CldFacadeNode extends CldNode {
   _build_size() {
     const p = this.config;
     const c = this.calculated.c_object;
@@ -7825,19 +7825,19 @@ class CabinetFacadeNode extends CabinetNode {
   }
 }
 
-CabinetFacadeNode.prototype._getEdgeInsets = CabinetWallNode.prototype._getEdgeInsets;
-CabinetFacadeNode.prototype._build_edges = CabinetWallNode.prototype._build_edges;
+CldFacadeNode.prototype._getEdgeInsets = CldWallNode.prototype._getEdgeInsets;
+CldFacadeNode.prototype._build_edges = CldWallNode.prototype._build_edges;
 
-CabinetFacadeNode.prototype._show_helpers_edges = CabinetWallNode.prototype._show_helpers_edges;
-CabinetFacadeNode.prototype._hide_helpers_edges = CabinetWallNode.prototype._hide_helpers_edges;
+CldFacadeNode.prototype._show_helpers_edges = CldWallNode.prototype._show_helpers_edges;
+CldFacadeNode.prototype._hide_helpers_edges = CldWallNode.prototype._hide_helpers_edges;
 
-CabinetFacadeNode.prototype._hide_helpers = function() {
+CldFacadeNode.prototype._hide_helpers = function() {
   if (this.userData.helpers) this.userData.helpers.visible = false;
   this._hide_helpers_edges && this._hide_helpers_edges();
 };
 
 // Заполнитель (двери, опоры) — дочерний модуль секции
-class CabinetFillNode extends CabinetNode {
+class CldFillNode extends CldNode {
   _build_size() {
     const p = this.config;
     const c = this.calculated.c_object;
@@ -7872,7 +7872,7 @@ class CabinetFillNode extends CabinetNode {
       sizeZ < 0 ||
       sizeZ > 1000;
     if (window.__CLD_DEBUG_MODULES || sizeBad) {
-      console.warn('[CLD][CabinetFillNode._build_size] Размер модуля:', p.name || 'module', {
+      console.warn('[CLD][CldFillNode._build_size] Размер модуля:', p.name || 'module', {
         sizeX,
         sizeY,
         sizeZ,
@@ -7892,7 +7892,7 @@ class CabinetFillNode extends CabinetNode {
   }
 
   // Референс: модули используют direction из spec или дефолт 'z'
-  // Модули дверей отправляются как фасады и обрабатываются CabinetFacadeNode
+  // Модули дверей отправляются как фасады и обрабатываются CldFacadeNode
   _build_direction() {
     const p = this.config || {};
     const isHingeModule = __cldIsHingeModuleSpec(p.spec);
@@ -7927,7 +7927,7 @@ class CabinetFillNode extends CabinetNode {
   }
 
   // Референс: модули (полки, топ, накладка) используют простую формулу позиционирования
-  // Модули дверей (element_type: "dveri_shkaf") отправляются как type: 'facade' и обрабатываются CabinetFacadeNode
+  // Модули дверей (element_type: "dveri_shkaf") отправляются как type: 'facade' и обрабатываются CldFacadeNode
   _build_pos() {
     const p = this.config;
     const c = this.calculated.c_object;
@@ -7964,7 +7964,7 @@ class CabinetFillNode extends CabinetNode {
     }
 
     if (window.__CLD_DEBUG_MODULES) {
-      console.log('[CLD][CabinetFillNode._build_pos]', p.name || 'module', {
+      console.log('[CLD][CldFillNode._build_pos]', p.name || 'module', {
         pos_mm: { x: px, y: py, z: pz },
         pos_units: { x: ux, y: uy, z: uz },
         parentSize_mm: { x: parentSize.x, y: parentSize.y, z: parentSize.z },
@@ -8108,12 +8108,12 @@ class CabinetFillNode extends CabinetNode {
   }
 }
 
-CabinetFillNode.prototype._hide_helpers = function() {
+CldFillNode.prototype._hide_helpers = function() {
   if (this.userData.helpers) this.userData.helpers.visible = false;
 };
 
 /** Clodis type: model — GLB/FBX из каталога cabinet_model (spec.id → params.models[].model). */
-class CabinetModelNode extends CabinetNode {
+class CldModelNode extends CldNode {
   buildGeometry() {
     // Крепёж стыка (реф furniture): без зелёного volume-хелпера.
     const hv = this.config?.helpers_visible;
@@ -8440,8 +8440,8 @@ function _drillTemplateLocalPosUnits(xMm, yMm, zMm) {
   };
 }
 
-CabinetModelNode.prototype._build_size = CabinetFillNode.prototype._build_size;
-CabinetModelNode.prototype._build_pos = function _cldJointTemplateModelBuildPos() {
+CldModelNode.prototype._build_size = CldFillNode.prototype._build_size;
+CldModelNode.prototype._build_pos = function _cldJointTemplateModelBuildPos() {
   const parentCfg = this.userData?.parent?.config;
   const fromDrillTpl =
     Number(this.config?.spec?.from_drill_template) === 1 ||
@@ -8469,9 +8469,9 @@ CabinetModelNode.prototype._build_pos = function _cldJointTemplateModelBuildPos(
     this.position.set(u.x, u.y, u.z);
     return;
   }
-  return CabinetFillNode.prototype._build_pos.call(this);
+  return CldFillNode.prototype._build_pos.call(this);
 };
-CabinetModelNode.prototype._build_rot = function _cldJointTemplateModelBuildRot() {
+CldModelNode.prototype._build_rot = function _cldJointTemplateModelBuildRot() {
   const parentCfg = this.userData?.parent?.config;
   const liveRot = _liveJointTemplateModelRotDeg(this.config, parentCfg, this);
   if (liveRot) {
@@ -8488,9 +8488,9 @@ CabinetModelNode.prototype._build_rot = function _cldJointTemplateModelBuildRot(
     }
     return;
   }
-  return CabinetNode.prototype._build_rot.call(this);
+  return CldNode.prototype._build_rot.call(this);
 };
-CabinetModelNode.prototype._build_pivot = function _cldDrillTemplateModelBuildPivot() {
+CldModelNode.prototype._build_pivot = function _cldDrillTemplateModelBuildPivot() {
   const parentCfg = this.userData?.parent?.config;
   const fromDrillTpl =
     Number(this.config?.spec?.from_drill_template) === 1 ||
@@ -8506,10 +8506,10 @@ CabinetModelNode.prototype._build_pivot = function _cldDrillTemplateModelBuildPi
     }
     return;
   }
-  return CabinetFillNode.prototype._build_pivot.call(this);
+  return CldFillNode.prototype._build_pivot.call(this);
 };
-CabinetModelNode.prototype._build_direction = CabinetFillNode.prototype._build_direction;
-CabinetModelNode.prototype._hide_helpers = function() {
+CldModelNode.prototype._build_direction = CldFillNode.prototype._build_direction;
+CldModelNode.prototype._hide_helpers = function() {
   if (this.userData.helpers) this.userData.helpers.visible = false;
 };
 
@@ -8518,7 +8518,7 @@ CabinetModelNode.prototype._hide_helpers = function() {
  * Рисует CylinderGeometry с direction-зависимыми трансформами геометрии и pivot.
  * class CabinetHole .
  */
-class CabinetHoleNode extends CabinetNode {
+class CldHoleNode extends CldNode {
   _build_children() {} // holes have no children (ref: line 2630)
 
   _build_direction() {
@@ -8851,7 +8851,7 @@ class CabinetHoleNode extends CabinetNode {
       this.userData.hole_cylinder_edges.visible = true;
     }
     __cldSelLog({
-      step: 'CabinetHoleNode._show_helpers',
+      step: 'CldHoleNode._show_helpers',
       path: this.userData?.path || '',
       arrowVisible: this.userData.arrow?.visible,
       helpersVisible: this.userData.helpers?.visible,
@@ -8877,7 +8877,7 @@ class CabinetHoleNode extends CabinetNode {
  * pivot всегда {-1,-1,-1}; позиция (смещение по плоскости/глубине) — из свойств.
  * size.x = глубина в материал, size.y = ширина паза (подписи рефа).
  */
-class CabinetPathNode extends CabinetNode {
+class CldPathNode extends CldNode {
   _build_children() {}
 
   _evalPathCtx() {
@@ -9363,7 +9363,7 @@ class CabinetPathNode extends CabinetNode {
   }
 }
 
-class CabinetFurnitureNode extends CabinetNode {
+class CldFurnitureNode extends CldNode {
   _resolveDrillTemplateIdWithAncestors() {
     // Refs: CabinetFurniture ищет по f['spec']['id'].
     // L-пакет: drillTemplateId / spec.id = id шаблона присадки (setupType=2).
@@ -9808,7 +9808,7 @@ class CabinetFurnitureNode extends CabinetNode {
     const kids = this.userData.cabinet_child_nodes || [];
     const holes = kids.filter((c) => c && String(c.config?.type || '').toLowerCase() === 'hole');
     __cldSelLog({
-      step: 'CabinetFurnitureNode._show_helpers',
+      step: 'CldFurnitureNode._show_helpers',
       path: this.userData?.path,
       childCount: kids.length,
       holeCount: holes.length,
@@ -9973,7 +9973,7 @@ class CabinetFurnitureNode extends CabinetNode {
  * Корпус остаётся на Присадке. Дверь с id hinge_animator + type:facade — не цель.
  */
 function _cldIsHingeCupAnimatorNode(node) {
-  if (!(node instanceof CabinetAnimatorNode)) return false;
+  if (!(node instanceof CldAnimatorNode)) return false;
   if (String(node.config?.id || '').toLowerCase() !== 'hinge_animator') return false;
   const kids = node.userData?.cabinet_child_nodes;
   if (Array.isArray(kids) && kids.some((c) => c && String(c.config?.type || '').toLowerCase() === 'facade')) {
@@ -9995,7 +9995,7 @@ function _cldIsLSeamFacadeSwingHoleNode(node) {
   const t = String(node.config?.type || '').toLowerCase();
   const isHole =
     t === 'hole' ||
-    (typeof CabinetHoleNode !== 'undefined' && node instanceof CabinetHoleNode) ||
+    (typeof CldHoleNode !== 'undefined' && node instanceof CldHoleNode) ||
     !!node.userData?.isHole ||
     /^Hole_/i.test(String(node.name || ''));
   if (!isHole) return false;
@@ -10330,12 +10330,12 @@ function _cldDockLSeamPackageToThinFacadeSeam(furnitureNode, edgeOrDir) {
 }
 
 // CabinetFurniture в референсе наследует поведение от CabinetSection (не от FillNode).
-// В clean-room коде это соответствует CabinetSectionNode.
-CabinetFurnitureNode.prototype._build_size = CabinetSectionNode.prototype._build_size;
-CabinetFurnitureNode.prototype._cldFacadeThicknessFromAnimator =
-  CabinetSectionNode.prototype._cldFacadeThicknessFromAnimator;
-CabinetFurnitureNode.prototype._build_direction =
-  CabinetSectionNode.prototype._build_direction || CabinetFillNode.prototype._build_direction;
+// В clean-room коде это соответствует CldSectionNode.
+CldFurnitureNode.prototype._build_size = CldSectionNode.prototype._build_size;
+CldFurnitureNode.prototype._cldFacadeThicknessFromAnimator =
+  CldSectionNode.prototype._cldFacadeThicknessFromAnimator;
+CldFurnitureNode.prototype._build_direction =
+  CldSectionNode.prototype._build_direction || CldFillNode.prototype._build_direction;
 
 /**
  * Одна линия посадки присадки (Базис Face / PlanPlace тип 1–4):
@@ -10420,7 +10420,7 @@ function _cldEnsureFurnitureInstancePivot(config, parentConfig, setupType) {
  * (комната = превью; model без 1/4 → сырой pos).
  * Стык joint_template_frame: pos = мм в локали own_object панели (= worldEntry), БЕЗ BLB.
  */
-CabinetFurnitureNode.prototype._build_pos = function _cldFurnitureHostLocalBuildPos() {
+CldFurnitureNode.prototype._build_pos = function _cldFurnitureHostLocalBuildPos() {
   const p = this.config || {};
   const jointFrame =
     !!p.fromJointScheme && Number(p.spec?.joint_template_frame) === 1;
@@ -10458,13 +10458,13 @@ CabinetFurnitureNode.prototype._build_pos = function _cldFurnitureHostLocalBuild
   const parentType = String(this.userData?.parent?.config?.type || '').toLowerCase();
 
   if (!localCs) {
-    return CabinetSectionNode.prototype._build_pos.call(this);
+    return CldSectionNode.prototype._build_pos.call(this);
   }
 
   const DR = globalThis.__CLD_DRILL_RESOLVE;
   if (!DR || typeof DR.resolveFurnitureDrillPlacement !== 'function') {
     console.error('[CLD][DRILL] __CLD_DRILL_RESOLVE не загружен');
-    return CabinetSectionNode.prototype._build_pos.call(this);
+    return CldSectionNode.prototype._build_pos.call(this);
   }
   const place = DR.resolveFurnitureDrillPlacement({
     setupTypeFromTree: setupType,
@@ -10491,10 +10491,10 @@ CabinetFurnitureNode.prototype._build_pos = function _cldFurnitureHostLocalBuild
     this.position.set(o.x / UNITS_MM, o.y / UNITS_MM, o.z / UNITS_MM);
     return;
   }
-  return CabinetSectionNode.prototype._build_pos.call(this);
+  return CldSectionNode.prototype._build_pos.call(this);
 };
 
-CabinetFurnitureNode.prototype._build_pivot = function _cldFurnitureHostLocalBuildPivot() {
+CldFurnitureNode.prototype._build_pivot = function _cldFurnitureHostLocalBuildPivot() {
   const p = this.config || {};
   const jointFrame =
     !!p.fromJointScheme && Number(p.spec?.joint_template_frame) === 1;
@@ -10517,7 +10517,7 @@ CabinetFurnitureNode.prototype._build_pivot = function _cldFurnitureHostLocalBui
     }
     return;
   }
-  return CabinetSectionNode.prototype._build_pivot.call(this);
+  return CldSectionNode.prototype._build_pivot.call(this);
 };
 
 /**
@@ -10555,8 +10555,20 @@ function __animatorChildIsFixedToCarcase(childObj) {
   return false;
 }
 
+/** Ближайший предок-секция (CldSectionNode) по userData.parent. */
+function __cldFindAncestorSectionNode(fromNode) {
+  let n = fromNode;
+  while (n) {
+    if (n instanceof CldSectionNode) return n;
+    const next = n.userData?.parent;
+    if (!next || next === n) break;
+    n = next;
+  }
+  return null;
+}
+
 /** own_object ближайшего предка-section (корпус для крепления рельсы). */
-function __cldFindAncestorSectionCabinetOwn(fromNode) {
+function __cldFindAncestorSectionOwn(fromNode) {
   let n = fromNode?.userData?.parent;
   while (n) {
     const t = String(n.config?.type || n.userData?.params?.type || '').toLowerCase();
@@ -10575,15 +10587,15 @@ function __cldFindAncestorSectionCabinetOwn(fromNode) {
 function __cldReparentSlideFixedPartsToCarcase(animatorNode) {
   const own = animatorNode.userData?.own_object;
   if (!own) return;
-  const corpusOwn = __cldFindAncestorSectionCabinetOwn(animatorNode);
+  const corpusOwn = __cldFindAncestorSectionOwn(animatorNode);
   if (!corpusOwn || corpusOwn === own) return;
   const toReparent = [];
   own.updateMatrixWorld(true);
   own.traverse((o) => {
-    if (!(o instanceof CabinetNode) || o === own) return;
+    if (!(o instanceof CldNode) || o === own) return;
     if (!__animatorChildIsFixedToCarcase(o)) return;
     const par = o.parent;
-    if (par instanceof CabinetNode && __animatorChildIsFixedToCarcase(par)) return;
+    if (par instanceof CldNode && __animatorChildIsFixedToCarcase(par)) return;
     let a = o.parent;
     let underOwn = false;
     while (a) {
@@ -10705,7 +10717,7 @@ function __cldResolvePreviewFacadeDoorPivotOffsetMm(opts) {
  * Реф.: CabinetAnimator._build_struct — группа __animator между узлом и own_object; вращение в Clodis на animator_object.
  * Здесь own_object переносится под animator_object; поворот двери — на animator_object (как pp.engine.animator_state.rotate).
  */
-class CabinetAnimatorNode extends CabinetSectionNode {
+class CldAnimatorNode extends CldSectionNode {
   _build_struct() {
     super._build_struct();
     const own = this.userData.own_object;
@@ -10762,7 +10774,7 @@ class CabinetAnimatorNode extends CabinetSectionNode {
   }
 
   /**
-   * Тонкий rotate-аниматор в глубокой секции: как у тонкой секции — к переднему поясу (см. CabinetSectionNode._build_pos).
+   * Тонкий rotate-аниматор в глубокой секции: как у тонкой секции — к переднему поясу (см. CldSectionNode._build_pos).
    */
   _build_pos() {
     const p = this.config || {};
@@ -11151,13 +11163,13 @@ class CabinetAnimatorNode extends CabinetSectionNode {
   }
 }
 
-// _build_size / _build_pos — свои методы у CabinetAnimatorNode (тонкий фасад vs s:z в JSON).
+// _build_size / _build_pos — свои методы у CldAnimatorNode (тонкий фасад vs s:z в JSON).
 // Реф.: CabinetAnimator extends CabinetSection — pivot как conv_pivot(params.pivot, size), без таблицы direction модуля.
-// CabinetFillNode._build_pivot даёт дефолт direction 'z' и ломает ось вращения двери в шкафу.
-CabinetAnimatorNode.prototype._build_pivot = CabinetNode.prototype._build_pivot;
-CabinetAnimatorNode.prototype._build_direction = CabinetFillNode.prototype._build_direction;
+// CldFillNode._build_pivot даёт дефолт direction 'z' и ломает ось вращения двери в шкафу.
+CldAnimatorNode.prototype._build_pivot = CldNode.prototype._build_pivot;
+CldAnimatorNode.prototype._build_direction = CldFillNode.prototype._build_direction;
 
-class ModuleRootNode extends CabinetNode {
+class ModuleRootNode extends CldNode {
   _build_computed() {
     super._build_computed();
     // ЛОГИКА Clodis: для root сразу задаём root_size (мм) из params.size ДО _build_comp_obj
@@ -11231,26 +11243,26 @@ class ModuleRootNode extends CabinetNode {
 // Реестр типов (как pp.engine.item_types)
 const item_types = {
   module: ModuleRootNode,
-  section: CabinetSectionNode,
+  section: CldSectionNode,
   // Реф: pp.engine.item_types['fill_section'] = CabinetFillSection.
   // Без этой записи в превью узлы type:'fill_section' молча отбрасывались в _build_children
   // (см. ветку «missing ctor»), и любое наполнение, опирающееся на них, не рендерилось.
-  fill_section: CabinetFillSectionNode,
-  wall: CabinetWallNode,
+  fill_section: CldFillSectionNode,
+  wall: CldWallNode,
   // Реф PlanPlace type:cokol / plinth — планка цоколя, геометрия как у wall (orientation f).
-  plinth: CabinetWallNode,
-  cokol: CabinetWallNode,
+  plinth: CldWallNode,
+  cokol: CldWallNode,
   // Реф type:tabletop — горизонтальная плита; толщина = size.y (~38), не g0=16.
-  countertop: CabinetWallNode,
-  tabletop: CabinetWallNode,
-  facade: CabinetFacadeNode,
-  fill_module: CabinetFillNode,
-  model: CabinetModelNode,
-  furniture: CabinetFurnitureNode,
-  hole: CabinetHoleNode,
-  path: CabinetPathNode,
-  groove: CabinetPathNode,
-  animator: CabinetAnimatorNode,
+  countertop: CldWallNode,
+  tabletop: CldWallNode,
+  facade: CldFacadeNode,
+  fill_module: CldFillNode,
+  model: CldModelNode,
+  furniture: CldFurnitureNode,
+  hole: CldHoleNode,
+  path: CldPathNode,
+  groove: CldPathNode,
+  animator: CldAnimatorNode,
 };
 
 function defaultTemplateTree() {
@@ -11601,7 +11613,7 @@ function __cldResolveHingeMarkerAnchorObject(hingeNode) {
   }
   let animNode = null;
   hingeNode.traverse((obj) => {
-    if (!(obj instanceof CabinetAnimatorNode)) return;
+    if (!(obj instanceof CldAnimatorNode)) return;
     if (String(obj.config?.id || '').toLowerCase() !== 'hinge_animator') return;
     animNode = obj;
   });
@@ -11955,10 +11967,10 @@ function applyEdgesModeVisibility(root, mode, selectedNode, nodeType) {
   root.traverse((node) => {
     const el = node.userData?.edges_lines;
     if (!el) return;
-    // CabinetFillSectionNode наследует CabinetSectionNode и тоже считается «секцией»
+    // CldFillSectionNode наследует CldSectionNode и тоже считается «секцией»
     // в логике подсветки рёбер: иначе у наполняемой секции включается ветка «деталь».
     const ctorName = node.constructor?.name;
-    const isSection = ctorName === 'CabinetSectionNode' || ctorName === 'CabinetFillSectionNode';
+    const isSection = ctorName === 'CldSectionNode' || ctorName === 'CldFillSectionNode';
     if (isSection) {
       el.visible = !!mode && sectionSelected && selectedNode === node;
     } else {
@@ -12210,7 +12222,7 @@ function _lsReadJsonArr(key) {
 
 /**
  * Кеш на один rebuild(): поиск панели стыка + LS схем/шаблонов.
- * Без этого каждый CabinetModelNode при _build_pos/_build_rot снова
+ * Без этого каждый CldModelNode при _build_pos/_build_rot снова
  * парсит LS и обходит родителей (hang ~10–20с на карточке с крепежом).
  */
 let __cldJointPanelByFurn = null;
@@ -14130,7 +14142,7 @@ function _jointPanelThicknessMm(panelRoot, bbox) {
 }
 
 /**
- * Локальная ось длины цилиндра hole_cylinder после геометрических transform в CabinetHoleNode._build_spec
+ * Локальная ось длины цилиндра hole_cylinder после геометрических transform в CldHoleNode._build_spec
  * (совпадает с направлением сверления в локале меша до matrixWorld).
  */
 function _jointHoleGeomLocalBoreAxis(resolvedDir) {
@@ -15198,7 +15210,7 @@ function _computeJointTemplateLocalFrames(panelRoot, schemeEntries) {
   return out;
 }
 
-/** parent_size для joint furniture pos — 1:1 с CabinetNode._build_comp_obj / _build_pos. */
+/** parent_size для joint furniture pos — 1:1 с CldNode._build_comp_obj / _build_pos. */
 function _jointPanelParentSizeMmForBuildPos(panelRoot, bbox) {
   const computed = panelRoot?.userData?.computed?.size;
   if (computed && Number(computed.x) > 0 && Number(computed.y) > 0 && Number(computed.z) > 0) {
@@ -15429,9 +15441,9 @@ function _rebuildAllJointSchemeModelsLive() {
   return n;
 }
 
-const _cldCabinetNodeBuildRot = CabinetNode.prototype._build_rot;
+const _cldCldNodeBuildRot = CldNode.prototype._build_rot;
 /** furniture rot — только якорь шаблона (без facing); разворот на child model. */
-CabinetFurnitureNode.prototype._build_rot = function _cldJointFurnitureBaseRot() {
+CldFurnitureNode.prototype._build_rot = function _cldJointFurnitureBaseRot() {
   const cfg = this.config || {};
   if (cfg.fromJointScheme && Number(cfg.spec?.joint_template_frame) === 1) {
     const frame = _liveJointTemplateFrameForFurniture(this);
@@ -15450,7 +15462,7 @@ CabinetFurnitureNode.prototype._build_rot = function _cldJointFurnitureBaseRot()
       return;
     }
   }
-  return _cldCabinetNodeBuildRot.call(this);
+  return _cldCldNodeBuildRot.call(this);
 };
 
 function _computeJointHardwareLocalPoses(panelRoot, schemeEntries, modelLenMm = 50, modelCrossMm = 7) {
@@ -16345,7 +16357,7 @@ window.CLDDBG = {
         }
       }
       // Fallback: узел мог не попасть в parts_by_path (рассинхрон индексов DOM/дерева) —
-      // ищем по userData.path на всех CabinetNode (как в рефе get_child_by_path).
+      // ищем по userData.path на всех CldNode (как в рефе get_child_by_path).
       let found = null;
       rootGroup.traverse((obj) => {
         if (found) return;

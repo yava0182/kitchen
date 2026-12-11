@@ -112,8 +112,9 @@ let text = fs.readFileSync(FILE, 'utf8');
 const before = text;
 
 if (mode === 'classes') {
-  for (const [from, to] of CLASS_MAP) text = text.split(from).join(to);
+  // Helpers first — otherwise CabinetSectionNode inside helper names becomes CldSectionNode mid-token.
   for (const [from, to] of HELPER_MAP) text = text.split(from).join(to);
+  for (const [from, to] of CLASS_MAP) text = text.split(from).join(to);
 }
 if (mode === 'methods') text = renameBuildMethods(text);
 if (mode === 'comments') text = scrubCommentsOnly(text);
