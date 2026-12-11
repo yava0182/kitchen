@@ -9,7 +9,7 @@ import {
   enforceKitchenDepthStackPlacement as enforceDepthOne,
   enforceKitchenDepthStackOnAllModules as enforceDepthAll,
   measureKitchenNmDepthReport as measureDepth,
-} from './kitchen-depth-stack.js?v=20261104-talltopd1';
+} from './kitchen-depth-stack.js?v=20261211-cornerWall1';
 import { syncKitchenRunOverlaysOnWall } from './kitchen-run-overlays.js?v=20261118-plinthSafe1';
 import {
   buildKitchenEqualCellLayout,

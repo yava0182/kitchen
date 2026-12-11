@@ -26,9 +26,9 @@ import './kitchen/kitchen-upper-g-cell.js?v=20261115-upperGLeft27';
 import './kitchen/kitchen-upper-g-place.js?v=20261117-upperGCorpusSpan1';
 import './clodis/clodis-prepare-for-build.js?v=20261109-gwing1';
 import './clodis/clodis-build-contract.js?v=20261109-orbitsmooth1';
-import './kitchen/kitchen-depth-stack.js?v=20261102-penal1';
+import './kitchen/kitchen-depth-stack.js?v=20261211-cornerWall1';
 import './kitchen/kitchen-run-overlays.js?v=20261118-plinthSafe1';
-import './kitchen/kitchen-section-engine.js?v=20261118-plinthSafe1';
+import './kitchen/kitchen-section-engine.js?v=20261211-cornerWall1';
 import './room/room-furniture-xray.js?v=20261102-penal1';
 import './room/room-parity-probe.js?v=20261102-penal1';
 // Kitchen Brain v1 — room snapshot only (no generator / no scene writes).

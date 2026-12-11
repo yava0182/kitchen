@@ -12,7 +12,7 @@ import { state } from '../utils/state.js';
 import {
   computeFurnitureCorpusLayoutWorldBBoxNoAo,
   withFurnitureDoorSwingsClosedForMeasure,
-} from '../furniture/furniture-bbox.js?v=20261013-room-apply';
+} from '../furniture/furniture-bbox.js?v=20261211-cornerWall1';
 import {
   isKitchenBaseGroup,
   getKitchenBaseProfileIdFromGroup,

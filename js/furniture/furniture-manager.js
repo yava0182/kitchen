@@ -148,7 +148,7 @@ import {
   placeKitchenModuleInCell,
   afterKitchenPlaceLayout,
   alignKitchenModuleBackToWall,
-} from '../kitchen/kitchen-section-engine.js?v=20261115-upperGLeft27';
+} from '../kitchen/kitchen-section-engine.js?v=20261211-cornerWall1';
 import {
   isKitchenSectionLayoutActive,
   resolveKitchenCornerSpecialWidthMm,
