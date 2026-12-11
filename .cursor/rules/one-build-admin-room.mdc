@@ -1,0 +1,34 @@
+---
+description: Один интерпретатор JSON — админ канон, комната только размещает. Запрет второй геометрии rot/pivot в комнате.
+alwaysApply: true
+---
+
+# Один build: админ канон, комната размещает
+
+## Контракт
+
+JSON карточки (`size` / `pos` / `pivot` / `rot`) исполняет **один** интерпретатор:
+
+`js/clodis/cld-build-node-transform.js`  
+→ `T(pos) * R(−deg) * T(conv_pivot)` (`conv = −pivot * size / 2`).
+
+Админ (`js/constructor/constructor-clodis.js` — **канон A**) и комната (`js/ClodisBuilder-builderScale2.js` → `buildWall` для wall/plinth/cokol/countertop/tabletop) — только этот путь.
+
+Не править: `src/constructor-clodis.js` (STALE), `js/ClodisBuilder.js` (OBSOLETE twin).  
+Не запускать: `npm run sync:constructor-clodis` (затрёт one-build из stale src).
+
+## Комната имеет право
+
+- Подставить project vars (`h_bottom`, depth, …).
+- Повесить готовый root модуля на стену / ячейку.
+
+## Запрещено
+
+- Второй смысл `rot` / `pivot` только в комнате («под скрин»).
+- `applyTransform(pos − evaluatePivot)` + `+deg` для досок цоколя/стен вместо shared.
+- Overlay / мм-компенсации, чтобы «в комнате было как в админке», если shared уже должен совпадать.
+- Закрывать задачу при расхождении админ-превью ≠ комната на той же карточке.
+
+## Если админ ≠ комната
+
+Баг **shared build** или загрузка старого bust — не «докрути JSON под комнату».

@@ -9,7 +9,7 @@ import { setupCameraControls } from './core/camera.js?v=20261118-plinthInset16';
 // Needed for rounded edge geometry parity with constructor preview
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-// Expose to classic scripts (ClodisBuilder.js is loaded via classic <script>)
+// Expose to classic scripts (ClodisBuilder-builderScale2.js via classic <script>; ClodisBuilder.js = OBSOLETE)
 if (typeof window !== 'undefined') {
   window.RoundedBoxGeometry = RoundedBoxGeometry;
 }

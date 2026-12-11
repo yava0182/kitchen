@@ -15,10 +15,14 @@ alwaysApply: true
 | Vite | `vite.config.ts` |
 | Карта архитектуры | `docs/ARCHITECTURE.md` |
 | Карточки каталога | `catalog_items/*.json` через save (зеркало `public/catalog_items/` пишет сервер) |
-| Конструктор iframe | `src/constructor-clodis.js` → `npm run sync:constructor-clodis` |
+| Конструктор iframe | **`js/constructor/constructor-clodis.js`** (канон A, 2026-12-11) |
+| Билдер комнаты | **`js/ClodisBuilder-builderScale2.js`** (грузит `index.html`) |
 
 ## Не писать (ловушки)
 
+- `src/constructor-clodis.js` — **STALE** (без one-build); см. `src/CONSTRUCTOR-STALE.md`
+- `npm run sync:constructor-clodis` — **заблокирован** (затирал бы канон из stale `src/`)
+- `js/ClodisBuilder.js` — **OBSOLETE** twin; не править (живой — `builderScale2`)
 - `public/server.js` — **DEAD MIRROR**, не API
 - `server-db.js` — **OBSOLETE**
 - `_checkpoint_*`, `.bak`, `.rollback`, `.tmp-*` — не рабочий код

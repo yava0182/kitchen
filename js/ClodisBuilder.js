@@ -1,3 +1,12 @@
+/**
+ * OBSOLETE / DEAD twin — НЕ ПРАВИТЬ (фаза 1 one-contract, 2026-12-11).
+ *
+ * Живой билдер комнаты (грузит index.html):
+ *   js/ClodisBuilder-builderScale2.js
+ *
+ * Этот файл оставлен как архивная копия; расхождения с Scale2 ожидаемы.
+ * Правило: .cursor/rules/foundation-sources.mdc
+ */
 // ClodisBuilder - builds Three.js geometry from Clodis JSON structure (референс: Clodis формат)
 // Handles sections, walls, facades, modules with expressions and variables
 

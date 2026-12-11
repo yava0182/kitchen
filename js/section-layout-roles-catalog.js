@@ -5,7 +5,7 @@
  * Чтобы добавить роль — допишите объект в ROLES и перезагрузите страницу.
  * Ключ: латиница snake_case, без пробелов.
  *
- * При добавлении ключа продублируйте его в fallback-списке ClodisBuilder.js (normalize без каталога).
+ * При добавлении ключа продублируйте его в fallback-списке ClodisBuilder-builderScale2.js (normalize без каталога).
  */
 (function (global) {
   const ROLES = [

@@ -120,6 +120,28 @@ Autosave / draft / projects. Отдельный режим задач; не чи
   → API /api/catalog/items_get/* → тот же КАНОН
 ```
 
+### 5.1 Build: один интерпретатор JSON (админ = комната)
+
+Карточка (`size` / `pos` / `pivot` / `rot`) исполняется **одним контрактом**:
+
+`js/clodis/cld-build-node-transform.js` → `T(pos) * R(−deg) * T(conv_pivot)`.
+
+| Хост | Роль |
+|------|------|
+| `js/constructor/constructor-clodis.js` | **канон A** превью; `_build_rot` / `_build_pivot` → shared |
+| `js/ClodisBuilder-builderScale2.js` `buildWall` | те же формулы; **не** свой `applyTransform` для досок |
+| Комната (place) | только vars проекта + посадка root на стену/ячейку |
+
+**Фаза 1 (одна правда исходников, 2026-12-11):**
+
+- Канон конструктора = живой `js/constructor/…` (не `src/constructor-clodis.js` — STALE).
+- `npm run sync:constructor-clodis` **заблокирован** (нельзя затереть one-build из `src/`).
+- Живой билдер комнаты = `ClodisBuilder-builderScale2.js`; `js/ClodisBuilder.js` — OBSOLETE twin.
+
+**Запрещено:** подкручивать mm / знак `rot` только в комнате «под скрин».  
+Расхождение админ≠комната = баг shared build, не «вторая геометрия».  
+Правило агента: `.cursor/rules/one-build-admin-room.mdc`.
+
 `public/catalog_items/` — устаревшие копии (`README-STALE.txt`), **не писать** при save (можно удалить папку отдельной задачей).
 
 ### Фундамент сделано (локально, без канонов мм)
