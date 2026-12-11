@@ -37,3 +37,8 @@ JSON карточки (`size` / `pos` / `pivot` / `rot`) исполняет **о
 ## Если админ ≠ комната
 
 Баг **shared build** или загрузка старого bust — не «докрути JSON под комнату».
+
+## Новый тип (шлюз наследования)
+
+См. `.cursor/rules/inheritance-gate-one-build.mdc` + `docs/phase3-inheritance-gate-laurent.md`.  
+Тип без shared контракта / с room-only rot / overlay вместо дерева = **не принято**.

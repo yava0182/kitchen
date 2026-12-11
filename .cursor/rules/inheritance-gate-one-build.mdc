@@ -1,0 +1,37 @@
+---
+description: Шлюз наследования — новый тип узла/фурнитуры только через shared one-build; бан room-only rot/pivot и overlay вместо дерева карточки.
+alwaysApply: true
+---
+
+# Шлюз наследования (фаза 3 one-contract)
+
+Новый тип из дерева карточки **наследует** контракт `cld-build-node-transform.js`  
+(`T(pos) * R(−deg) * T(conv_pivot)`). Без этого задача **не принята**.
+
+Базовый контракт: `.cursor/rules/one-build-admin-room.mdc`.  
+Чеклист владельца: `docs/phase3-inheritance-gate-laurent.md`.
+
+## Когда срабатывает
+
+Любая задача «новый тип узла / фурнитура / деталь из админки»  
+или «починить: в админке так, в комнате иначе» на той же карточке.
+
+## Обязательно
+
+1. Сборка в комнате зовёт shared (`_applyAdminCardNodeTransform` / wall / BLB shared) — не новый `applyTransform` / свой знак `rot`.
+2. Геометрия в **дереве карточки** (size/pos/pivot/rot). Комната: project vars + посадка root.
+3. Приёмка: **админ-превью = комната** на той же карточке (hard refresh bust).
+4. Владелец может отказать одной фразой: **«админ ≠ комната»**.
+
+## Запрещено (провал приёмки)
+
+- Room-only `rot` / `pivot` / мм «под скрин».
+- Overlay / BoxGeometry / scene-прогон **вместо** детали в дереве карточки (если канон явно не разрешил overlay).
+- Закрыть задачу при админ ≠ комната.
+- Править `js/ClodisBuilder.js` (OBSOLETE) или `src/constructor-clodis.js` (STALE).
+- `npm run sync:constructor-clodis` (затрёт one-build).
+
+## Overlay — только если канон сказал
+
+Накладки/обклад секции и т.п. — отдельный канон слоя.  
+Не использовать как «быстрый способ поставить то, чего нет в карточке».

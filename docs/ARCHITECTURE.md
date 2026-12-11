@@ -138,10 +138,17 @@ Autosave / draft / projects. Отдельный режим задач; не чи
 - `npm run sync:constructor-clodis` **заблокирован** (нельзя затереть one-build из `src/`).
 - Живой билдер комнаты = `ClodisBuilder-builderScale2.js`; `js/ClodisBuilder.js` — OBSOLETE twin.
 
-**Фаза 2 (один executor, 2026-12-11, bust `oneBuild2`):**
+**Фаза 2 (один executor, 2026-12-11, bust `oneBuild2`, принята Laurent):**
 
 - Все card-tree `build*` через `_applyAdminCardNodeTransform` / `_applyAdminBlbPosNegRot` / shared furniture own_object.
 - Legacy `applyTransform` retired (warn + bridge); не добавлять новые вызовы.
+
+**Фаза 3 (шлюз наследования, 2026-12-11):**
+
+- Новый тип узла/фурнитуры из дерева карточки **обязан** звать shared контракт.
+- Запрет: room-only `rot`/`pivot`, overlay вместо дерева карточки, закрытие задачи при админ ≠ комната.
+- Правила: `.cursor/rules/inheritance-gate-one-build.mdc`, `.cursor/rules/one-build-admin-room.mdc`.
+- Чеклист владельца: `docs/phase3-inheritance-gate-laurent.md`.
 
 **Запрещено:** подкручивать mm / знак `rot` только в комнате «под скрин».  
 Расхождение админ≠комната = баг shared build, не «вторая геометрия».  
