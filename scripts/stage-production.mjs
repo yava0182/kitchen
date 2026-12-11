@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 /**
+ * LEGACY copy-only staging (без minify).
+ * Боевой путь IP: npm run build:prod → scripts/build-prod-minify.mjs
+ * Этот скрипт: npm run stage:prod:copy-only
+ *
  * Сборка папки для хостинга: копирует проект без путей из .deployignore.
  * Запуск: node scripts/stage-production.mjs [outDir]
  * По умолчанию: dist-production/

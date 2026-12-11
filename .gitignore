@@ -48,3 +48,6 @@ planplace_refs/
 
 # Старая папка git (бэкап)
 .git.old.backup/
+
+dist-production/
+

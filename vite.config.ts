@@ -54,6 +54,12 @@ export default defineConfig({
   ],
   build: {
     outDir: 'dist',
+    // Боевой minify сейчас: npm run build:prod (esbuild по js/).
+    // vite build пока ломается на classic <script> без type=module + admin-new.html parse —
+    // оставляем настройки готовыми к будущему MPA-bundle без sourcemap.
+    minify: 'esbuild',
+    sourcemap: false,
+    cssMinify: true,
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
