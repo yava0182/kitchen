@@ -3038,7 +3038,7 @@ function __cldInferFileToSceneScaleFactor(root, spec, assetMeta) {
 }
 
 /**
- * Как у {@link CldModelNode._build_spec}: перевод единиц файла → сцена и множитель из каталога
+ * Как у {@link CldModelNode._cldBuildSpec}: перевод единиц файла → сцена и множитель из каталога
  * (`params.scale` в формате админки: 100 = 100%). Без этого превью #models3d и конструктор расходятся.
  */
 function _m3ApplyImportAndCatalogScaleToPreviewContent(content, modelParams, assetMeta) {
@@ -3106,7 +3106,7 @@ function _m3ApplyImportAndCatalogScaleToPreviewContent(content, modelParams, ass
  * она всегда растягивала модель к рамке (720/600/600), из‑за чего любые правки в SketchUp
  * и каталожный `params.scale` не были видны: импорт давал 60 мм, потом fit‑to‑frame
  * множил обратно до ~610 мм. Теперь поведение совпадает с конструктором
- * ({@link CldModelNode._build_spec}): применяем импорт единиц + каталожный масштаб
+ * ({@link CldModelNode._cldBuildSpec}): применяем импорт единиц + каталожный масштаб
  * и **только центрируем**. Если в каталоге указан `preview_ref_mm` — вписываем в этот бокс.
  */
 function _fitM3PreviewModelContent(content, modelParams, assetMeta) {
@@ -4553,7 +4553,7 @@ const defParams = {
     children: [],
   },
   // Реф: class Module extends CabinetSection — каталожный module остаётся type:'module',
-  // template_tree → children, подсветка через CabinetSection._build_helpers при выборе.
+  // template_tree → children, подсветка через CabinetSection._cldBuildHelpers при выборе.
   catalog_module: {
     type: 'module',
     name: 'Catalog Module',
@@ -4887,7 +4887,7 @@ class CldNode extends THREE.Group {
     this.userData.parent_params = parentParams;
     this.userData.add_params = {};
     this.userData.after_rebuild_callbacks = [];
-    this._build_struct();
+    this._cldBuildStruct();
     this._main(params);
   }
 
@@ -4907,15 +4907,15 @@ class CldNode extends THREE.Group {
   }
 
   // Совместимость имён методов: новые имена вызывают старые, чтобы ничего не ломать.
-  buildStructure() { return this._build_struct(); }
-  buildParams(params) { return this._build_params(params); }
-  buildComputed() { return this._build_computed(); }
+  buildStructure() { return this._cldBuildStruct(); }
+  buildParams(params) { return this._cldBuildParams(params); }
+  buildComputed() { return this._cldBuildComputed(); }
   buildContext() { return this._build_comp_obj(); }
-  calculateDimensions() { return this._build_size(); }
-  computePosition() { return this._build_pos(); }
-  calculatePivot() { return this._build_pivot(); }
-  buildGeometry() { return this._build_spec(); }
-  buildChildren() { return this._build_children(); }
+  calculateDimensions() { return this._cldBuildSize(); }
+  computePosition() { return this._cldBuildPos(); }
+  calculatePivot() { return this._cldBuildPivot(); }
+  buildGeometry() { return this._cldBuildSpec(); }
+  buildChildren() { return this._cldBuildChildren(); }
 
   _resolveEventHandler(eventName) {
     if (!eventName || typeof eventName !== 'string') return null;
@@ -4952,7 +4952,7 @@ class CldNode extends THREE.Group {
     }
   }
 
-  _build_struct() {
+  _cldBuildStruct() {
     this.userData.struct = {};
     this.userData.own_object = new THREE.Group();
     this.userData.own_object.name = '__own_object';
@@ -4960,7 +4960,7 @@ class CldNode extends THREE.Group {
     this.userData.children = this.userData.own_object.children;
     this.add(this.userData.own_object);
     // Референс: группа helpers (кромки, оси) — видимость через helpers_visible
-    // Группа __helpers создаётся пустой; контент (зелёный куб + рёбра) добавляет _build_helpers.
+    // Группа __helpers создаётся пустой; контент (зелёный куб + рёбра) добавляет _cldBuildHelpers.
     this.userData.helpers = new THREE.Group();
     this.userData.helpers.name = '__helpers';
     this.userData.helpers.visible = false;
@@ -4989,8 +4989,8 @@ class CldNode extends THREE.Group {
 
   _main(params) {
     this._before_params(params);
-    this._build_params(params);
-    this._build_computed();
+    this._cldBuildParams(params);
+    this._cldBuildComputed();
     this._build_comp_obj();
     this._before_build();
     this._build();
@@ -5004,9 +5004,9 @@ class CldNode extends THREE.Group {
     this._invokeNodeEvent('on_before_params', params?.events?.on_before_params, { params });
   }
 
-  _build_params(params) {
+  _cldBuildParams(params) {
     const type = params.type;
-    // Референс: для модулей внутри секции дефолты уже применены в _build_children из fill_module
+    // Референс: для модулей внутри секции дефолты уже применены в _cldBuildChildren из fill_module
     // Если params уже содержит size.z как конкретное значение (не выражение типа '@section.depth'),
     // значит это fill_module и дефолты уже применены - не применяем их повторно
     let merged;
@@ -5015,7 +5015,7 @@ class CldNode extends THREE.Group {
       // Если size.z это число или строка-число (не выражение), значит это fill_module с уже примененными дефолтами
       const isNumeric = typeof sizeZ === 'number' || (typeof sizeZ === 'string' && /^\d+(\.\d+)?$/.test(String(sizeZ).trim()));
       if (isNumeric) {
-        // Дефолты уже применены в _build_children, используем params как есть
+        // Дефолты уже применены в _cldBuildChildren, используем params как есть
         // Только добавляем недостающие поля из fill_module дефолтов (но значения из params имеют приоритет)
         merged = deepMerge(defParams['fill_module'] || {}, params);
       } else {
@@ -5064,7 +5064,7 @@ class CldNode extends THREE.Group {
     }
   }
 
-  _build_computed() {
+  _cldBuildComputed() {
     this.calculated = {
       size: new THREE.Vector3(),
       pos: new THREE.Vector3(),
@@ -5078,7 +5078,7 @@ class CldNode extends THREE.Group {
     const p = this.config || {};
     const isRoot = !!this.userData.is_root;
     
-    // ЛОГИКА Clodis: если root_size уже установлен в _build_computed (для ModuleRootNode) - используем его
+    // ЛОГИКА Clodis: если root_size уже установлен в _cldBuildComputed (для ModuleRootNode) - используем его
     if (this.calculated.c_object?.root_size) {
       // root_size уже установлен, обновляем только parent_size, vars и materials
       const parentSizeMm = isRoot
@@ -5142,7 +5142,7 @@ class CldNode extends THREE.Group {
     return raw;
   }
 
-  _build_size() {
+  _cldBuildSize() {
     const p = this.config;
     const c = this.calculated.c_object;
     
@@ -5164,7 +5164,7 @@ class CldNode extends THREE.Group {
     this.calculated.size.set(sx, sy, sz);
     this.calculated.u_size.set(mmToU(sx), mmToU(sy), mmToU(sz));
     if (__cldIsHingeModuleLayoutDebugEnabled() && __cldIsCatalogModuleShellLike(p)) {
-      __cldLogHingeModuleLayout('_build_size: shell вычислен', {
+      __cldLogHingeModuleLayout('_cldBuildSize: shell вычислен', {
         name: p.name,
         path: this.userData?.path || '',
         sizeExpr: p.size,
@@ -5178,7 +5178,7 @@ class CldNode extends THREE.Group {
     }
   }
 
-  _build_pos() {
+  _cldBuildPos() {
     const p = this.config;
     const c = this.calculated.c_object;
     const parentSize = c.parent_size || new THREE.Vector3();
@@ -5205,7 +5205,7 @@ class CldNode extends THREE.Group {
       this.position.set(ux, uy, uz);
     }
     if (__cldIsHingeModuleLayoutDebugEnabled() && __cldIsCatalogModuleShellLike(p)) {
-      __cldLogHingeModuleLayout('_build_pos: shell вычислен', {
+      __cldLogHingeModuleLayout('_cldBuildPos: shell вычислен', {
         name: p.name,
         path: this.userData?.path || '',
         posExpr: p.pos,
@@ -5239,7 +5239,7 @@ class CldNode extends THREE.Group {
     } catch (_) {}
   }
 
-  _build_rot() {
+  _cldBuildRot() {
     // Референс: rotateX/Y/Z(-deg2rad(angle)) на own_object
     const p = this.config || {};
     const c = this.calculated.c_object;
@@ -5261,7 +5261,7 @@ class CldNode extends THREE.Group {
     h.rotateZ(-THREE.MathUtils.degToRad(rz));
   }
 
-  _build_scale() {
+  _cldBuildScale() {
     // Референс: scale = comp2(scale.*) и set на own_object
     const p = this.config || {};
     const c = this.calculated.c_object;
@@ -5296,7 +5296,7 @@ class CldNode extends THREE.Group {
     return (-n * Number(sizeMm || 0)) / 2; // ВАЖНО: минус перед n!
   }
 
-  _build_pivot() {
+  _cldBuildPivot() {
     // Референс: translateX/Y/Z(conv_pivot(pivot, size))
     const p = this.config || {};
     const size = this.calculated.size || new THREE.Vector3();
@@ -5349,9 +5349,9 @@ class CldNode extends THREE.Group {
     this._invokeNodeEvent('on_before_build');
   }
 
-  _build_spec() {}
+  _cldBuildSpec() {}
 
-  _build_children() {
+  _cldBuildChildren() {
     const root = this.userData.root;
     const p = this.config;
     if ((window.__CLD_DEBUG_TREE_BUILD || window.__CLD_DEBUG_FURNI_HOLES) && (p?.type === 'furniture' || p?.type === 'hole')) {
@@ -5598,7 +5598,7 @@ class CldNode extends THREE.Group {
       }
       if (cp.type === 'module' && tplFromSpec) {
         // Реф load_templates + Module extends CabinetSection: template_tree → module.children,
-        // узел остаётся type:'module' (не section-shell); подсветка — CabinetSection._build_helpers.
+        // узел остаётся type:'module' (не section-shell); подсветка — CabinetSection._cldBuildHelpers.
         const childrenClone = tplFromSpec.map((tplChild) => {
           const expanded = JSON.parse(JSON.stringify(tplChild));
           normalizeFields(expanded);
@@ -5987,7 +5987,7 @@ class CldNode extends THREE.Group {
     });
   }
 
-  _build_accessories() {
+  _cldBuildAccessories() {
     const p = this.config;
     const accessories = p.accessories || [];
     if (!Array.isArray(accessories) || accessories.length === 0) return;
@@ -6150,8 +6150,8 @@ class CldNode extends THREE.Group {
     this._resetOwn();
     this.calculateDimensions();
     this.computePosition();
-    this._build_rot();
-    this._build_scale();
+    this._cldBuildRot();
+    this._cldBuildScale();
     this.calculatePivot();
     this._build_c_rot();
     if (this.config.active) this.buildGeometry();
@@ -6179,7 +6179,7 @@ class CldNode extends THREE.Group {
       });
       throw e;
     }
-    this._build_accessories();
+    this._cldBuildAccessories();
   }
 
   _after_build() {
@@ -6243,7 +6243,7 @@ function cldClearHelpersVolume(node) {
 }
 
 /**
- * Стрелка направления сверления — CabinetHole._build_spec
+ * Стрелка направления сверления — CabinetHole._cldBuildSpec
  * merge(CylinderGeometry шток + ConeGeometry наконечник), ориентация по direction.
  */
 function cldBuildHoleDirectionArrowMesh(dir, uRealSize) {
@@ -6449,10 +6449,10 @@ function __cldAncestorObjectWithDoorSwingFrom(fromObj) {
 // Логика «петля в фасад» (reparent в swing/carcase) полностью удалена по запросу.
 
 class CldSectionNode extends CldNode {
-  // Реф: CabinetSection._build_spec пустой — геометрия секции только в _build_helpers.
+  // Реф: CabinetSection._cldBuildSpec пустой — геометрия секции только в _cldBuildHelpers.
   // Исключение: виртуальный бок в превью «Петли по ролям» — обычная непрозрачная панель
   // (как стенка). Ghost (transparent + depthWrite:false) ломал depth у фасада → «стекло».
-  _build_spec() {
+  _cldBuildSpec() {
     if (Number(this.config?.spec?.cldVirtualSidewall) !== 1) return;
     const size = this.calculated?.size;
     const uSize = this.calculated?.u_size;
@@ -6473,10 +6473,10 @@ class CldSectionNode extends CldNode {
   }
 
   /**
-   * : CabinetSection._build_helpers .
+   * : CabinetSection._cldBuildHelpers .
    * Полупрозрачный зелёный куб + чёрные рёбра, transform = own_object.
    */
-  _build_helpers() {
+  _cldBuildHelpers() {
     const comp = this.calculated || {};
     const size = comp.size;
     if (!size || !Number(size.x) || !Number(size.y) || !Number(size.z)) return;
@@ -6504,7 +6504,7 @@ class CldSectionNode extends CldNode {
   }
 
   _show_helpers() {
-    this._build_helpers();
+    this._cldBuildHelpers();
     if (this.userData.helpers) this.userData.helpers.visible = true;
   }
 
@@ -6544,8 +6544,8 @@ class CldSectionNode extends CldNode {
    * полный размер s:z — только аниматор авто-фронт-флашится. Иначе хинж-слот становится 16мм,
    * и hingePreviewSwingPosMm / reparent к swing-группе ломаются.
    */
-  _build_size() {
-    super._build_size();
+  _cldBuildSize() {
+    super._cldBuildSize();
     if (this.userData.is_root) return;
     const ft = this._cldFacadeThicknessFromAnimator();
     if (ft <= 0) return;
@@ -6591,7 +6591,7 @@ class CldSectionNode extends CldNode {
   /**
    * Тонкая секция каталожного фасада (≈16 мм) внутри глубокого корпуса: автоприжатие к переднему поясу.
    */
-  _build_pos() {
+  _cldBuildPos() {
     const p = this.config || {};
     const c = this.calculated.c_object;
     const parentSize = c.parent_size || new THREE.Vector3();
@@ -6768,7 +6768,7 @@ class CldSectionNode extends CldNode {
  *    (старые варианты «заполнения» вытесняются новым).
  *  - drag-area (`show_drag_area` / `hide_drag_area`) — UI наполнения,
  *    в превью без режима редактирования он не нужен и не реализуется.
- *  - `_build_sizes` / `_after_build` в рефе пустые: подписи размеров и события
+ *  - `_cldBuildSizes` / `_after_build` в рефе пустые: подписи размеров и события
  *    on_after_build для fill_section не вызываются. Эту тишину достигаем тем,
  *    что не переопределяем эти методы — наша база и так не строит размеры внутри
  *    секции, а событие on_after_build безопасно (если не задано, не вызывается).
@@ -6835,7 +6835,7 @@ function __cldExpandFillContent(treeArr, fillContent) {
 }
 
 class CldWallNode extends CldNode {
-  _build_size() {
+  _cldBuildSize() {
     const p = this.config;
     const c = this.calculated.c_object;
     const ctx = {
@@ -7001,7 +7001,7 @@ class CldWallNode extends CldNode {
   }
 
 
-  _build_spec() {
+  _cldBuildSpec() {
     // Object_wall  — make_cube(w,h,d, create_material(D))
     const uSize = this.calculated.u_size || new THREE.Vector3();
     if (!uSize.x || !uSize.y || !uSize.z) return;
@@ -7170,10 +7170,10 @@ class CldWallNode extends CldNode {
     this.userData.own_object.add(edges);
     this.userData.edges_lines = edges;
 
-    this._build_edges();
+    this._cldBuildEdges();
   }
   
-  _build_edges() {
+  _cldBuildEdges() {
     // Референс: удаляем старые номера кромок и edge visuals
     const oldLabels = [];
     const scan = (g) => { if (g) g.traverse((c) => { if (c.userData?.isEdgeNumber) oldLabels.push(c); }); };
@@ -7458,7 +7458,7 @@ CldWallNode.prototype._hide_helpers = function() {
 
 // Фасад (цоколь, топ) — фронтальная панель
 class CldFacadeNode extends CldNode {
-  _build_size() {
+  _cldBuildSize() {
     const p = this.config;
     const c = this.calculated.c_object;
     const ctx = {
@@ -7515,7 +7515,7 @@ class CldFacadeNode extends CldNode {
     this.userData.isFacade = true;
   }
 
-  _build_spec() {
+  _cldBuildSpec() {
     const uSize = this.calculated.u_size || new THREE.Vector3();
     if (!uSize.x || !uSize.y || !uSize.z) return;
 
@@ -7650,14 +7650,14 @@ class CldFacadeNode extends CldNode {
     this.userData.own_object.add(edges);
     this.userData.edges_lines = edges;
 
-    this._build_edges();
+    this._cldBuildEdges();
   }
 
-  // еренс: CabinetSection._build_direction
+  // еренс: CabinetSection._cldBuildDirection
   // Референс: direction берется из spec.direction напрямую (строка 3654: x = spec.direction)
-  // Преобразование direction в зависимости от parentOrientation делается в _build_pos через switch
-  // Этот метод больше не используется в _build_pos, но оставляем для совместимости
-  _build_direction() {
+  // Преобразование direction в зависимости от parentOrientation делается в _cldBuildPos через switch
+  // Этот метод больше не используется в _cldBuildPos, но оставляем для совместимости
+  _cldBuildDirection() {
     const p = this.config || {};
     return p.spec?.direction || '-z'; // по умолчанию передняя грань
   }
@@ -7665,7 +7665,7 @@ class CldFacadeNode extends CldNode {
   // pos.z в данных = расстояние от задней стенки (0 = зад, s:z = перед).
   // Используем простую формулу (-parentSize/2 + pos)/UNITS — как в ClodisBuilder (комната),
   // чтобы превью и комната показывали одинаково.
-  _build_pos() {
+  _cldBuildPos() {
     const p = this.config;
     const c = this.calculated.c_object;
     const parentSize = c.parent_size || new THREE.Vector3();
@@ -7690,13 +7690,13 @@ class CldFacadeNode extends CldNode {
   // Референс: pivot = задняя левая нижняя (-1,-1,-1). В рефе так явно задано в CabinetPath
   // ( 3629–3640): g['pivot'] = { x: -1, y: -1, z: -1 }.
   // При постановке в пустую секцию эта точка совпадает с началом координат секции (0,0,0).
-  _build_pivot() {
+  _cldBuildPivot() {
     const p = this.config || {};
     const size = this.calculated.size || new THREE.Vector3();
     const h = this.userData.own_object;
     if (!h) return;
 
-    const dir = this._build_direction();
+    const dir = this._cldBuildDirection();
     // Таблица: [pivotX, pivotY, pivotZ, sizeForX, sizeForY, sizeForZ].
     // Для '-z' (фасад на передней грани): pivot = задняя левая нижняя = (-1, -1, -1)
     const table = {
@@ -7734,14 +7734,14 @@ class CldFacadeNode extends CldNode {
     this._resetOwn();
     this.calculateDimensions();
     this.computePosition();
-    this._build_scale();
+    this._cldBuildScale();
     // ⭐ КРИТИЧНО: pivot ДО поворота для правильного позиционирования топа
     this.calculatePivot();
-    this._build_rot();
+    this._cldBuildRot();
     this._build_c_rot();
     if (this.config.active) this.buildGeometry();
     this.buildChildren();
-    this._build_accessories();
+    this._cldBuildAccessories();
     this._setupHingeDoorSwingIfNeeded();
   }
 
@@ -7826,7 +7826,7 @@ class CldFacadeNode extends CldNode {
 }
 
 CldFacadeNode.prototype._getEdgeInsets = CldWallNode.prototype._getEdgeInsets;
-CldFacadeNode.prototype._build_edges = CldWallNode.prototype._build_edges;
+CldFacadeNode.prototype._cldBuildEdges = CldWallNode.prototype._cldBuildEdges;
 
 CldFacadeNode.prototype._show_helpers_edges = CldWallNode.prototype._show_helpers_edges;
 CldFacadeNode.prototype._hide_helpers_edges = CldWallNode.prototype._hide_helpers_edges;
@@ -7838,7 +7838,7 @@ CldFacadeNode.prototype._hide_helpers = function() {
 
 // Заполнитель (двери, опоры) — дочерний модуль секции
 class CldFillNode extends CldNode {
-  _build_size() {
+  _cldBuildSize() {
     const p = this.config;
     const c = this.calculated.c_object;
     
@@ -7872,7 +7872,7 @@ class CldFillNode extends CldNode {
       sizeZ < 0 ||
       sizeZ > 1000;
     if (window.__CLD_DEBUG_MODULES || sizeBad) {
-      console.warn('[CLD][CldFillNode._build_size] Размер модуля:', p.name || 'module', {
+      console.warn('[CLD][CldFillNode._cldBuildSize] Размер модуля:', p.name || 'module', {
         sizeX,
         sizeY,
         sizeZ,
@@ -7893,7 +7893,7 @@ class CldFillNode extends CldNode {
 
   // Референс: модули используют direction из spec или дефолт 'z'
   // Модули дверей отправляются как фасады и обрабатываются CldFacadeNode
-  _build_direction() {
+  _cldBuildDirection() {
     const p = this.config || {};
     const isHingeModule = __cldIsHingeModuleSpec(p.spec);
     if (isHingeModule) {
@@ -7928,7 +7928,7 @@ class CldFillNode extends CldNode {
 
   // Референс: модули (полки, топ, накладка) используют простую формулу позиционирования
   // Модули дверей (element_type: "dveri_shkaf") отправляются как type: 'facade' и обрабатываются CldFacadeNode
-  _build_pos() {
+  _cldBuildPos() {
     const p = this.config;
     const c = this.calculated.c_object;
     const parentSize = c.parent_size || new THREE.Vector3();
@@ -7954,7 +7954,7 @@ class CldFillNode extends CldNode {
         type: p.type || this.constructor.name,
         name: p.name || '',
         id: p.id || '',
-        dir: this._build_direction(),
+        dir: this._cldBuildDirection(),
         posExpr: p.pos,
         posMm: { x: px, y: py, z: pz },
         posUnits: { x: ux, y: uy, z: uz },
@@ -7964,7 +7964,7 @@ class CldFillNode extends CldNode {
     }
 
     if (window.__CLD_DEBUG_MODULES) {
-      console.log('[CLD][CldFillNode._build_pos]', p.name || 'module', {
+      console.log('[CLD][CldFillNode._cldBuildPos]', p.name || 'module', {
         pos_mm: { x: px, y: py, z: pz },
         pos_units: { x: ux, y: uy, z: uz },
         parentSize_mm: { x: parentSize.x, y: parentSize.y, z: parentSize.z },
@@ -7973,9 +7973,9 @@ class CldFillNode extends CldNode {
     }
   }
 
-  // Референс: CabinetSection._build_pivot (part19 ~2752) — pivot зависит от direction
+  // Референс: CabinetSection._cldBuildPivot (part19 ~2752) — pivot зависит от direction
   // Для hinges мы используем ту же таблицу, что и фасады/стенки, но с direction из spec.
-  _build_pivot() {
+  _cldBuildPivot() {
     const p = this.config || {};
     const size = this.calculated.size || new THREE.Vector3();
     const h = this.userData.own_object;
@@ -7987,7 +7987,7 @@ class CldFillNode extends CldNode {
       !!rawPivot &&
       (rawPivot.x !== undefined || rawPivot.y !== undefined || rawPivot.z !== undefined);
 
-    const dir = this._build_direction();
+    const dir = this._cldBuildDirection();
     const table = {
       'x': [-1, 0, 0, size.z, size.y, size.x],
       '-x': [1, 0, 0, size.z, size.y, size.x],
@@ -8039,7 +8039,7 @@ class CldFillNode extends CldNode {
     }
   }
 
-  _build_spec() {
+  _cldBuildSpec() {
     const uSize = this.calculated.u_size || new THREE.Vector3();
     if (!uSize.x || !uSize.y || !uSize.z) return;
 
@@ -8082,7 +8082,7 @@ class CldFillNode extends CldNode {
   }
 
   /** Куб-подсветка выбранного module в дереве (без влияния на геометрию). */
-  _build_helpers() {
+  _cldBuildHelpers() {
     const comp = this.calculated || {};
     const size = comp.size;
     if (!size || !Number(size.x) || !Number(size.y) || !Number(size.z)) return;
@@ -8103,7 +8103,7 @@ class CldFillNode extends CldNode {
   }
 
   _show_helpers() {
-    this._build_helpers();
+    this._cldBuildHelpers();
     if (this.userData.helpers) this.userData.helpers.visible = true;
   }
 }
@@ -8124,7 +8124,7 @@ class CldModelNode extends CldNode {
     if (hv !== 0 && hv !== '0' && !jointHw) {
       cldAddSectionStyleVolumeHelpers(this, this.calculated.u_size || new THREE.Vector3(), 'ModelVolume');
     }
-    return this._build_spec();
+    return this._cldBuildSpec();
   }
 
   _addModelPlaceholder() {
@@ -8139,7 +8139,7 @@ class CldModelNode extends CldNode {
     this.userData.own_object.add(mesh);
   }
 
-  _build_spec() {
+  _cldBuildSpec() {
     const uSize = this.calculated.u_size;
     const jointTemplateModel =
       Number(this.config?.spec?.joint_template_model) === 1 ||
@@ -8440,8 +8440,8 @@ function _drillTemplateLocalPosUnits(xMm, yMm, zMm) {
   };
 }
 
-CldModelNode.prototype._build_size = CldFillNode.prototype._build_size;
-CldModelNode.prototype._build_pos = function _cldJointTemplateModelBuildPos() {
+CldModelNode.prototype._cldBuildSize = CldFillNode.prototype._cldBuildSize;
+CldModelNode.prototype._cldBuildPos = function _cldJointTemplateModelBuildPos() {
   const parentCfg = this.userData?.parent?.config;
   const fromDrillTpl =
     Number(this.config?.spec?.from_drill_template) === 1 ||
@@ -8469,9 +8469,9 @@ CldModelNode.prototype._build_pos = function _cldJointTemplateModelBuildPos() {
     this.position.set(u.x, u.y, u.z);
     return;
   }
-  return CldFillNode.prototype._build_pos.call(this);
+  return CldFillNode.prototype._cldBuildPos.call(this);
 };
-CldModelNode.prototype._build_rot = function _cldJointTemplateModelBuildRot() {
+CldModelNode.prototype._cldBuildRot = function _cldJointTemplateModelBuildRot() {
   const parentCfg = this.userData?.parent?.config;
   const liveRot = _liveJointTemplateModelRotDeg(this.config, parentCfg, this);
   if (liveRot) {
@@ -8488,9 +8488,9 @@ CldModelNode.prototype._build_rot = function _cldJointTemplateModelBuildRot() {
     }
     return;
   }
-  return CldNode.prototype._build_rot.call(this);
+  return CldNode.prototype._cldBuildRot.call(this);
 };
-CldModelNode.prototype._build_pivot = function _cldDrillTemplateModelBuildPivot() {
+CldModelNode.prototype._cldBuildPivot = function _cldDrillTemplateModelBuildPivot() {
   const parentCfg = this.userData?.parent?.config;
   const fromDrillTpl =
     Number(this.config?.spec?.from_drill_template) === 1 ||
@@ -8506,9 +8506,9 @@ CldModelNode.prototype._build_pivot = function _cldDrillTemplateModelBuildPivot(
     }
     return;
   }
-  return CldFillNode.prototype._build_pivot.call(this);
+  return CldFillNode.prototype._cldBuildPivot.call(this);
 };
-CldModelNode.prototype._build_direction = CldFillNode.prototype._build_direction;
+CldModelNode.prototype._cldBuildDirection = CldFillNode.prototype._cldBuildDirection;
 CldModelNode.prototype._hide_helpers = function() {
   if (this.userData.helpers) this.userData.helpers.visible = false;
 };
@@ -8519,9 +8519,9 @@ CldModelNode.prototype._hide_helpers = function() {
  * class CabinetHole .
  */
 class CldHoleNode extends CldNode {
-  _build_children() {} // holes have no children (ref: line 2630)
+  _cldBuildChildren() {} // holes have no children (ref: line 2630)
 
-  _build_direction() {
+  _cldBuildDirection() {
     const parentOrientation = this.userData?.parent?.config?.spec?.orientation || 'f';
     let dir = this.config?.spec?.direction || '-z';
     if (parentOrientation === 'v') {
@@ -8534,7 +8534,7 @@ class CldHoleNode extends CldNode {
     return dir;
   }
 
-  _build_size() {
+  _cldBuildSize() {
     const p = this.config;
     const c = this.calculated.c_object;
     const ctx = {
@@ -8545,7 +8545,7 @@ class CldHoleNode extends CldNode {
     const sz = evalExpr(p.size?.z ?? 0, ctx);
     // Ref: real_size.x = size.x, real_size.y = size.x (circle), real_size.z = size.z
     this.calculated.real_size = new THREE.Vector3(sx, sx, sz);
-    const dir = this._build_direction();
+    const dir = this._cldBuildDirection();
     const size = this.calculated.size;
     // Ref: direction-dependent size swizzle (part19:2688-2701)
     if (dir === 'x' || dir === '-x') {
@@ -8559,7 +8559,7 @@ class CldHoleNode extends CldNode {
     this.calculated.u_real_size = this.calculated.real_size.clone().divideScalar(UNITS_MM);
   }
 
-  _build_pos() {
+  _cldBuildPos() {
     const p = this.config;
     const c = this.calculated.c_object;
     const ctx = {
@@ -8598,9 +8598,9 @@ class CldHoleNode extends CldNode {
     const ps = c.parent_size || new THREE.Vector3();
     const rs = this.calculated.real_size || this.calculated.size;
     const isGlobal = this.config?.spec?.global == 1;
-    const dir = this._build_direction();
+    const dir = this._cldBuildDirection();
     let j, k, l;
-    // Ref: CabinetHole._build_pos (part19:2791-2835) — direction-dependent positioning
+    // Ref: CabinetHole._cldBuildPos (part19:2791-2835) — direction-dependent positioning
     switch (dir) {
       case 'x':
         j = (isGlobal ? (-ps.x / 2 + posZ + rs.z / 2) : -ps.x / 2) / UNITS_MM;
@@ -8648,7 +8648,7 @@ class CldHoleNode extends CldNode {
     }
   }
 
-  _build_pivot() {
+  _cldBuildPivot() {
     const parentLocalCs =
       Number(this.userData?.parent?.config?.spec?.drill_template_local_cs) === 1;
     const holeLocal =
@@ -8657,11 +8657,11 @@ class CldHoleNode extends CldNode {
     // (иначе хелперы уезжают от GLB, у которого origin на точке шаблона).
     if (holeLocal) return;
 
-    const dir = this._build_direction();
+    const dir = this._cldBuildDirection();
     const rs = this.calculated.real_size || this.calculated.size;
     const h = this.userData.own_object;
     if (!h) return;
-    // Ref: CabinetHole._build_pivot direction table (part19:2757-2764)
+    // Ref: CabinetHole._cldBuildPivot direction table (part19:2757-2764)
     const table = {
       'x':  [-1, 0, 0, rs.z, rs.y, rs.x],
       '-x': [1, 0, 0, rs.z, rs.y, rs.x],
@@ -8688,13 +8688,13 @@ class CldHoleNode extends CldNode {
     );
   }
 
-  _build_spec() {
+  _cldBuildSpec() {
     const rs = this.calculated.real_size;
     if (!rs || !rs.x || !rs.z) return;
     const urs = this.calculated.u_real_size;
     const radius = rs.x / 2 / UNITS_MM;
     const height = rs.z / UNITS_MM;
-    const dir = this._build_direction();
+    const dir = this._cldBuildDirection();
     const holeLocal = this._isDrillTemplateLocalHole();
     // depthTest off — только «голый» шаблон/карточка петли (иначе цилиндры тонут в GLB).
     // В шкафу/ролях с фасадом и боком — обычный depth, иначе присадка «рентгенит» сквозь декор.
@@ -8763,7 +8763,7 @@ class CldHoleNode extends CldNode {
         this.userData.hole_cylinder_edges = null;
       }
     } else {
-      // Ref: CabinetHole._build_spec direction transforms (part19:2841-2873)
+      // Ref: CabinetHole._cldBuildSpec direction transforms (part19:2841-2873)
       switch (dir) {
         case 'x':
           geom.rotateZ(Math.PI / 2).translate(-urs.z / 2, 0, 0); break;
@@ -8878,7 +8878,7 @@ class CldHoleNode extends CldNode {
  * size.x = глубина в материал, size.y = ширина паза (подписи рефа).
  */
 class CldPathNode extends CldNode {
-  _build_children() {}
+  _cldBuildChildren() {}
 
   _evalPathCtx() {
     const c = this.calculated?.c_object || {};
@@ -8897,8 +8897,8 @@ class CldPathNode extends CldNode {
     return Number.isFinite(n) ? n : fb;
   }
 
-  /** Реф CabinetPath._build_size — angle / dx_angle / common. */
-  _build_size() {
+  /** Реф CabinetPath._cldBuildSize — angle / dx_angle / common. */
+  _cldBuildSize() {
     const p = this.config || {};
     const parent = this.userData?.parent;
     const parentReal = parent?.calculated?.real_size;
@@ -8919,8 +8919,8 @@ class CldPathNode extends CldNode {
     );
   }
 
-  /** Реф CabinetPath._build_pivot: всегда (−1,−1,−1); только own_object, helpers без сдвига. */
-  _build_pivot() {
+  /** Реф CabinetPath._cldBuildPivot: всегда (−1,−1,−1); только own_object, helpers без сдвига. */
+  _cldBuildPivot() {
     const p = this.config || {};
     p.pivot = { x: -1, y: -1, z: -1 };
     this.config.pivot = p.pivot;
@@ -8966,9 +8966,9 @@ class CldPathNode extends CldNode {
   }
 
   /**
-   * Реф CabinetPath._build_pos: pos + orientation/direction паза относительно родителя.
+   * Реф CabinetPath._cldBuildPos: pos + orientation/direction паза относительно родителя.
    */
-  _build_pos() {
+  _cldBuildPos() {
     const p = this.config || {};
     const c = this.calculated.c_object;
     const parent = this.userData?.parent;
@@ -9104,8 +9104,8 @@ class CldPathNode extends CldNode {
     return cldPathShapeFromPoints(points, UNITS_MM, THREE);
   }
 
-  /** Реф _build_trajectory → CurvePath. */
-  _build_trajectory() {
+  /** Реф _cldBuildTrajectory → CurvePath. */
+  _cldBuildTrajectory() {
     const p = this.config || {};
     const parentSize = this._parentSizeMm();
     const pathOrient = String(p.spec?.orientation || 'h').toLowerCase() === 'v' ? 'v' : 'h';
@@ -9161,7 +9161,7 @@ class CldPathNode extends CldNode {
 
   _makeExtrudeGeometry() {
     const shape = this._create_shape();
-    const curve = this._build_trajectory();
+    const curve = this._cldBuildTrajectory();
     const geo = new THREE.ExtrudeGeometry(shape, {
       steps: 20,
       bevelEnabled: false,
@@ -9246,7 +9246,7 @@ class CldPathNode extends CldNode {
     return null;
   }
 
-  /** Реф _build_helpers: Extrude + WireframeGeometry (cyan). */
+  /** Реф _cldBuildHelpers: Extrude + WireframeGeometry (cyan). */
   _buildPathHelper() {
     const helpers = this.userData.helpers;
     if (!helpers) return;
@@ -9288,8 +9288,8 @@ class CldPathNode extends CldNode {
     geo.dispose?.();
   }
 
-  /** Реф _build_spec: solid Extrude в own_object (visible:false) + relative_points. */
-  _build_spec() {
+  /** Реф _cldBuildSpec: solid Extrude в own_object (visible:false) + relative_points. */
+  _cldBuildSpec() {
     const own = this.userData.own_object;
     if (own) {
       for (let i = own.children.length - 1; i >= 0; i--) {
@@ -9340,7 +9340,7 @@ class CldPathNode extends CldNode {
     this._buildPathHelper();
   }
 
-  _build_helpers() {
+  _cldBuildHelpers() {
     if (!this.userData.helpers) {
       this.userData.helpers = new THREE.Group();
       this.userData.helpers.name = '__helpers';
@@ -9724,10 +9724,10 @@ class CldFurnitureNode extends CldNode {
     }
   }
 
-  _build_spec() {
+  _cldBuildSpec() {
     // Реф: общий бокс на весь furniture не рисуем — подсветка по каждому CabinetHole (part13 show_helpers).
 
-    // Как в референсе: CabinetFurniture._build_spec пустой.
+    // Как в референсе: CabinetFurniture._cldBuildSpec пустой.
     // Отладочную визуализацию отверстий включаем только при явном флаге.
     let dbg = false;
     try {
@@ -9738,7 +9738,7 @@ class CldFurnitureNode extends CldNode {
     const children = this.config?.children || [];
     if (children.length === 0) return;
 
-    console.log('[CLD][furniture][_build_spec][debug] creating holes directly, count=', children.length);
+    console.log('[CLD][furniture][_cldBuildSpec][debug] creating holes directly, count=', children.length);
 
     children.forEach((childSpec, i) => {
       if (childSpec.type !== 'hole') return;
@@ -10331,11 +10331,11 @@ function _cldDockLSeamPackageToThinFacadeSeam(furnitureNode, edgeOrDir) {
 
 // CabinetFurniture в референсе наследует поведение от CabinetSection (не от FillNode).
 // В clean-room коде это соответствует CldSectionNode.
-CldFurnitureNode.prototype._build_size = CldSectionNode.prototype._build_size;
+CldFurnitureNode.prototype._cldBuildSize = CldSectionNode.prototype._cldBuildSize;
 CldFurnitureNode.prototype._cldFacadeThicknessFromAnimator =
   CldSectionNode.prototype._cldFacadeThicknessFromAnimator;
-CldFurnitureNode.prototype._build_direction =
-  CldSectionNode.prototype._build_direction || CldFillNode.prototype._build_direction;
+CldFurnitureNode.prototype._cldBuildDirection =
+  CldSectionNode.prototype._cldBuildDirection || CldFillNode.prototype._cldBuildDirection;
 
 /**
  * Одна линия посадки присадки (Базис Face / PlanPlace тип 1–4):
@@ -10420,7 +10420,7 @@ function _cldEnsureFurnitureInstancePivot(config, parentConfig, setupType) {
  * (комната = превью; model без 1/4 → сырой pos).
  * Стык joint_template_frame: pos = мм в локали own_object панели (= worldEntry), БЕЗ BLB.
  */
-CldFurnitureNode.prototype._build_pos = function _cldFurnitureHostLocalBuildPos() {
+CldFurnitureNode.prototype._cldBuildPos = function _cldFurnitureHostLocalBuildPos() {
   const p = this.config || {};
   const jointFrame =
     !!p.fromJointScheme && Number(p.spec?.joint_template_frame) === 1;
@@ -10458,13 +10458,13 @@ CldFurnitureNode.prototype._build_pos = function _cldFurnitureHostLocalBuildPos(
   const parentType = String(this.userData?.parent?.config?.type || '').toLowerCase();
 
   if (!localCs) {
-    return CldSectionNode.prototype._build_pos.call(this);
+    return CldSectionNode.prototype._cldBuildPos.call(this);
   }
 
   const DR = globalThis.__CLD_DRILL_RESOLVE;
   if (!DR || typeof DR.resolveFurnitureDrillPlacement !== 'function') {
     console.error('[CLD][DRILL] __CLD_DRILL_RESOLVE не загружен');
-    return CldSectionNode.prototype._build_pos.call(this);
+    return CldSectionNode.prototype._cldBuildPos.call(this);
   }
   const place = DR.resolveFurnitureDrillPlacement({
     setupTypeFromTree: setupType,
@@ -10491,10 +10491,10 @@ CldFurnitureNode.prototype._build_pos = function _cldFurnitureHostLocalBuildPos(
     this.position.set(o.x / UNITS_MM, o.y / UNITS_MM, o.z / UNITS_MM);
     return;
   }
-  return CldSectionNode.prototype._build_pos.call(this);
+  return CldSectionNode.prototype._cldBuildPos.call(this);
 };
 
-CldFurnitureNode.prototype._build_pivot = function _cldFurnitureHostLocalBuildPivot() {
+CldFurnitureNode.prototype._cldBuildPivot = function _cldFurnitureHostLocalBuildPivot() {
   const p = this.config || {};
   const jointFrame =
     !!p.fromJointScheme && Number(p.spec?.joint_template_frame) === 1;
@@ -10510,14 +10510,14 @@ CldFurnitureNode.prototype._build_pivot = function _cldFurnitureHostLocalBuildPi
     p.spec?.setup_type ?? p.spec?.setupType ?? p.setupType ?? 0,
   );
   const parentType = String(this.userData?.parent?.config?.type || '').toLowerCase();
-  // size=0: own_object не сдвигаем — origin уже в _build_pos (host-anchor / model pos).
+  // size=0: own_object не сдвигаем — origin уже в _cldBuildPos (host-anchor / model pos).
   if (localCs && (_cldIsSingleFaceDrillSetup(setupType) || parentType === 'model' || parentType === 'wall')) {
     if (this.userData.own_object) {
       this.userData.own_object.position.set(0, 0, 0);
     }
     return;
   }
-  return CldSectionNode.prototype._build_pivot.call(this);
+  return CldSectionNode.prototype._cldBuildPivot.call(this);
 };
 
 /**
@@ -10714,12 +10714,12 @@ function __cldResolvePreviewFacadeDoorPivotOffsetMm(opts) {
 
 /**
  * Clodis type: animator — оболочка вращения (шаблон петли: children = model «к фасаду» + furniture, …).
- * Реф.: CabinetAnimator._build_struct — группа __animator между узлом и own_object; вращение в Clodis на animator_object.
+ * Реф.: CabinetAnimator._cldBuildStruct — группа __animator между узлом и own_object; вращение в Clodis на animator_object.
  * Здесь own_object переносится под animator_object; поворот двери — на animator_object (как pp.engine.animator_state.rotate).
  */
 class CldAnimatorNode extends CldSectionNode {
-  _build_struct() {
-    super._build_struct();
+  _cldBuildStruct() {
+    super._cldBuildStruct();
     const own = this.userData.own_object;
     const ao = new THREE.Group();
     ao.name = '__animator';
@@ -10736,7 +10736,7 @@ class CldAnimatorNode extends CldSectionNode {
    * В админке часто приходит size.z = "s:z" у аниматора при том, что фасад тонкий (16 мм).
    * Пивот и вращение должны считаться по глубине фасада, иначе ось уезжает «в корпус».
    */
-  _build_size() {
+  _cldBuildSize() {
     const p = this.config || {};
     const spec = p.spec || {};
     const fn = String(spec.fn || '').toLowerCase();
@@ -10774,9 +10774,9 @@ class CldAnimatorNode extends CldSectionNode {
   }
 
   /**
-   * Тонкий rotate-аниматор в глубокой секции: как у тонкой секции — к переднему поясу (см. CldSectionNode._build_pos).
+   * Тонкий rotate-аниматор в глубокой секции: как у тонкой секции — к переднему поясу (см. CldSectionNode._cldBuildPos).
    */
-  _build_pos() {
+  _cldBuildPos() {
     const p = this.config || {};
     const spec = p.spec || {};
     const fn = String(spec.fn || '').toLowerCase();
@@ -10860,15 +10860,15 @@ class CldAnimatorNode extends CldSectionNode {
     this._resetOwn();
     this.calculateDimensions();
     this.computePosition();
-    this._build_rot();
-    this._build_scale();
+    this._cldBuildRot();
+    this._cldBuildScale();
     this.calculatePivot();
     this._build_c_rot();
     if (this.config.active) this.buildGeometry();
     this.buildChildren();
     this._setupAnimatorSwingIfNeeded();
     this._setupAnimatorSlideIfNeeded();
-    this._build_accessories();
+    this._cldBuildAccessories();
   }
 
   /**
@@ -11163,15 +11163,15 @@ class CldAnimatorNode extends CldSectionNode {
   }
 }
 
-// _build_size / _build_pos — свои методы у CldAnimatorNode (тонкий фасад vs s:z в JSON).
+// _cldBuildSize / _cldBuildPos — свои методы у CldAnimatorNode (тонкий фасад vs s:z в JSON).
 // Реф.: CabinetAnimator extends CabinetSection — pivot как conv_pivot(params.pivot, size), без таблицы direction модуля.
-// CldFillNode._build_pivot даёт дефолт direction 'z' и ломает ось вращения двери в шкафу.
-CldAnimatorNode.prototype._build_pivot = CldNode.prototype._build_pivot;
-CldAnimatorNode.prototype._build_direction = CldFillNode.prototype._build_direction;
+// CldFillNode._cldBuildPivot даёт дефолт direction 'z' и ломает ось вращения двери в шкафу.
+CldAnimatorNode.prototype._cldBuildPivot = CldNode.prototype._cldBuildPivot;
+CldAnimatorNode.prototype._cldBuildDirection = CldFillNode.prototype._cldBuildDirection;
 
 class ModuleRootNode extends CldNode {
-  _build_computed() {
-    super._build_computed();
+  _cldBuildComputed() {
+    super._cldBuildComputed();
     // ЛОГИКА Clodis: для root сразу задаём root_size (мм) из params.size ДО _build_comp_obj
     // чтобы дочерние элементы могли использовать его в evalExpr('s:x')
     const p = this.config || {};
@@ -11221,8 +11221,8 @@ class ModuleRootNode extends CldNode {
 
   }
 
-  _build_params(params) {
-    super._build_params(params);
+  _cldBuildParams(params) {
+    super._cldBuildParams(params);
     // vars как в референсе (v:*) — минимальный набор для старта
     if (!this.userData.vars) {
       this.userData.vars = {
@@ -11245,7 +11245,7 @@ const item_types = {
   module: ModuleRootNode,
   section: CldSectionNode,
   // Реф: pp.engine.item_types['fill_section'] = CabinetFillSection.
-  // Без этой записи в превью узлы type:'fill_section' молча отбрасывались в _build_children
+  // Без этой записи в превью узлы type:'fill_section' молча отбрасывались в _cldBuildChildren
   // (см. ветку «missing ctor»), и любое наполнение, опирающееся на них, не рендерилось.
   fill_section: CldFillSectionNode,
   wall: CldWallNode,
@@ -12222,7 +12222,7 @@ function _lsReadJsonArr(key) {
 
 /**
  * Кеш на один rebuild(): поиск панели стыка + LS схем/шаблонов.
- * Без этого каждый CldModelNode при _build_pos/_build_rot снова
+ * Без этого каждый CldModelNode при _cldBuildPos/_cldBuildRot снова
  * парсит LS и обходит родителей (hang ~10–20с на карточке с крепежом).
  */
 let __cldJointPanelByFurn = null;
@@ -12784,7 +12784,7 @@ const _DRILL_DIR_VEC =
     '-z': [0, 0, -1],
   };
 
-/** CabinetHole._build_direction() (ref): remap template direction by panel orientation (v/h/f). */
+/** CabinetHole._cldBuildDirection() (ref): remap template direction by panel orientation (v/h/f). */
 function _cabinetHoleRemapDirection(dirKey, orientationFlag) {
   const g = String(dirKey || '-z').toLowerCase();
   const f = String(orientationFlag || 'f').toLowerCase();
@@ -12839,7 +12839,7 @@ function _convPivotRef(pivotCode, sizeDim) {
 }
 
 /**
- * ref: CabinetHole._build_pos (furniture parent), returns local position (scene units) + swapped real_pos fields.
+ * ref: CabinetHole._cldBuildPos (furniture parent), returns local position (scene units) + swapped real_pos fields.
  * We always treat joint preview as "furniture child" (n=true in ref).
  */
 function _cabinetHoleBuildPosRefUnits(parentSizeMm, posMm, realSizeMm, dirRemapped, globalFlag) {
@@ -12911,7 +12911,7 @@ function _cabinetHoleBuildPosRefUnits(parentSizeMm, posMm, realSizeMm, dirRemapp
   return { j, k, l, realPos };
 }
 
-/** ref: CabinetHole._build_pivot translation in own_object local space (scene units) */
+/** ref: CabinetHole._cldBuildPivot translation in own_object local space (scene units) */
 function _cabinetHoleBuildPivotTranslationUnits(realSizeMm, dirRemapped) {
   const rx = Number(realSizeMm?.x) || 0;
   const ry = Number(realSizeMm?.y) || 0;
@@ -13614,7 +13614,7 @@ const _jointYAxis = new THREE.Vector3(0, 1, 0);
 /**
  * Ось толщины «пласти» в мире: у плоского листа в ортогональном шкафу — это ось
  * минимального габарита world AABB. Жёстко v/h/f → x/y/z нельзя: при повороте
- * детали толщина в мире сидит на другой оси, чем в локали _build_size.
+ * детали толщина в мире сидит на другой оси, чем в локали _cldBuildSize.
  * Неоднозначный min (куб/шум) — подсказка из spec.orientation.
  */
 function _jointThinAxisFromPanel(panelRoot, bbox) {
@@ -14142,7 +14142,7 @@ function _jointPanelThicknessMm(panelRoot, bbox) {
 }
 
 /**
- * Локальная ось длины цилиндра hole_cylinder после геометрических transform в CldHoleNode._build_spec
+ * Локальная ось длины цилиндра hole_cylinder после геометрических transform в CldHoleNode._cldBuildSpec
  * (совпадает с направлением сверления в локале меша до matrixWorld).
  */
 function _jointHoleGeomLocalBoreAxis(resolvedDir) {
@@ -14168,7 +14168,7 @@ function _jointDrillDirWorldCfrn(isFaceHole, outwardNormal) {
 }
 
 /**
- * Угловые координаты 0…parent_size (оси панели X,Y,Z) → поля config.pos отверстия (как в CabinetHole._build_pos).
+ * Угловые координаты 0…parent_size (оси панели X,Y,Z) → поля config.pos отверстия (как в CabinetHole._cldBuildPos).
  * Для dir x/-x: pos.x → ось панели Z, pos.y → Y, pos.z → X; для y/-y: pos.x→X, pos.y→Z, pos.z→Y; для z — совпадает с осями.
  * Важно: для отрицательных направлений (-x, -y, -z) референс считает pos.z от max-грани, поэтому вычитаем размер.
  */
@@ -15097,7 +15097,7 @@ function _pickJointModelAnchorHoleOffsetMm(holes, tplHint) {
 }
 
 /**
- * THREE-родитель cabinet-детей = panel.own_object (_build_children), не panelRoot.
+ * THREE-родитель cabinet-детей = panel.own_object (_cldBuildChildren), не panelRoot.
  * frame.pos/rot считаем в этой СК, иначе pivot фасада (−1) уносит 3D от cyan.
  */
 function _jointPanelChildLocalInvMatrix(panelRoot) {
@@ -15210,7 +15210,7 @@ function _computeJointTemplateLocalFrames(panelRoot, schemeEntries) {
   return out;
 }
 
-/** parent_size для joint furniture pos — 1:1 с CldNode._build_comp_obj / _build_pos. */
+/** parent_size для joint furniture pos — 1:1 с CldNode._build_comp_obj / _cldBuildPos. */
 function _jointPanelParentSizeMmForBuildPos(panelRoot, bbox) {
   const computed = panelRoot?.userData?.computed?.size;
   if (computed && Number(computed.x) > 0 && Number(computed.y) > 0 && Number(computed.z) > 0) {
@@ -15399,16 +15399,16 @@ function _rebuildJointSchemeModelsOnPanel(panelPath) {
       }
     }
     if (frame?.pivot) cfg.pivot = { ...frame.pivot };
-    if (typeof node._build_pos === 'function') node._build_pos();
-    if (typeof node._build_rot === 'function') node._build_rot();
+    if (typeof node._cldBuildPos === 'function') node._cldBuildPos();
+    if (typeof node._cldBuildRot === 'function') node._cldBuildRot();
     n += 1;
   });
   _walkCabinetChildNodes(panel, (node) => {
     const cfg = node.config;
     if (Number(cfg?.spec?.joint_template_model) !== 1) return;
-    if (typeof node._build_pos === 'function') node._build_pos();
-    if (typeof node._build_rot === 'function') node._build_rot();
-    if (typeof node._build_pivot === 'function') node._build_pivot();
+    if (typeof node._cldBuildPos === 'function') node._cldBuildPos();
+    if (typeof node._cldBuildRot === 'function') node._cldBuildRot();
+    if (typeof node._cldBuildPivot === 'function') node._cldBuildPivot();
     n += 1;
   });
   return n;
@@ -15441,9 +15441,9 @@ function _rebuildAllJointSchemeModelsLive() {
   return n;
 }
 
-const _cldCldNodeBuildRot = CldNode.prototype._build_rot;
+const _cldCldNodeBuildRot = CldNode.prototype._cldBuildRot;
 /** furniture rot — только якорь шаблона (без facing); разворот на child model. */
-CldFurnitureNode.prototype._build_rot = function _cldJointFurnitureBaseRot() {
+CldFurnitureNode.prototype._cldBuildRot = function _cldJointFurnitureBaseRot() {
   const cfg = this.config || {};
   if (cfg.fromJointScheme && Number(cfg.spec?.joint_template_frame) === 1) {
     const frame = _liveJointTemplateFrameForFurniture(this);
