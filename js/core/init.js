@@ -24,11 +24,11 @@ import {
   applyRoomLightingSceneBackground,
   initRoomLightingPresetGlobals,
 } from './room-lighting-presets.js?v=20261110-ikeaPort14';
-import { SOT } from '../furniture/betrakta-sot.js?v=20260913-tile-per-floor';
+import { SOT } from '../furniture/betrakta-sot.js?v=20261211-clodisTex1';
 import {
   getClodisRenderMode,
   bootIkeaPortPipeline,
-} from '../ikea-port/ikea-port-lifecycle.js?v=20261118-adminWt1';
+} from '../ikea-port/ikea-port-lifecycle.js?v=20261211-clodisTex1';
 
 export async function init() {
   initRoomLightingPresetGlobals();

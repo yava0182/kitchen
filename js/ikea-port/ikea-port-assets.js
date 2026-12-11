@@ -1,6 +1,6 @@
 /**
  * Original IKEA IBL assets for IKEA_PORT (independent of lab modules).
- * Cubemap: public/ikea-kitchen-ibl/default/{mip}/m{mip}_{face}.rgbm
+ * Cubemap: public/clodis-kitchen-ibl/default/{mip}/m{mip}_{face}.rgbm
  * SH9: default/sh.json
  * BRDF LUT: BRDF_LUT.png (loaded for completeness; Phong Stage 4 does not sample it)
  */
@@ -76,7 +76,7 @@ async function buildRgbmCube(mipCount) {
 }
 
 async function buildBrdfLut() {
-  const img = await loadImage('/ikea-kitchen-ibl/BRDF_LUT.png');
+  const img = await loadImage('/clodis-kitchen-ibl/BRDF_LUT.png');
   const tex = new THREE.Texture(img);
   tex.name = 'ikeaPortBrdfLut';
   tex.generateMipmaps = false;

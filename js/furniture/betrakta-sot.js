@@ -209,7 +209,7 @@ export const SOT = Object.freeze({
     /** Dump IKEA herringbone map = 640 mm. Per-floor overrides in ROOM_FLOOR_MATERIALS.tileMm. */
     tileMm: 640,
     /** IKEA new_wooden_floor.glb → Floor_Herringbone_Medium_Wood albedo. */
-    albedoUrl: '/images/textures/ikea/floor/diffuse.jpg',
+    albedoUrl: '/images/textures/clodis/floor/diffuse.jpg',
     albedoFallbackUrl:
       '/images/textures/textur-gas-kvas-com-qsj7-p-tekstura-parket-yelochka-dub-svetlii-3-seamless.jpg',
     /** Боковая грань основания пола (IKEA eye-level — серая «толщина» под паркетом). */

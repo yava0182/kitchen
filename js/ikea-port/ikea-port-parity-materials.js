@@ -82,7 +82,7 @@ export const IKEA_PORT_MAT_FLOOR = Object.freeze({
   source: 'floor extract rough=1 + world XZ / 640mm',
 });
 
-const LIVE_OAK_DIFFUSE_URL = '/images/textures/ikea/worktop/loak_hv_diffuse.jpg';
+const LIVE_OAK_DIFFUSE_URL = '/images/textures/clodis/worktop/loak_hv_diffuse.jpg';
 
 /** @type {import('three').Texture|null} */
 let _liveOakMap = null;
@@ -236,9 +236,9 @@ export function classifyIkeaPortMatRole(mesh, source) {
   }
 
   // Live room without ikeaPortMatRole tags (Room.js script bust lag):
-  // IKEA parquet = PlaneGeometry @ y≈0 with ikea/floor map.
+  // Clodis parquet = PlaneGeometry @ y≈0 with clodis/floor map.
   const mapHint = mapUrlHint(source);
-  if (/ikea\/floor|herringbone|diffuse\.jpg|ee604ccf/i.test(mapHint)) return 'floor';
+  if (/(?:ikea|clodis)\/floor|herringbone|diffuse\.jpg|ee604ccf/i.test(mapHint)) return 'floor';
   if (
     mesh?.isMesh &&
     mesh.geometry?.type === 'PlaneGeometry' &&
@@ -386,7 +386,7 @@ export function applyIkeaPortParityPreset(proxy, role, source, mesh) {
     const hint = mapUrlHint(source);
     const keepDecorMap =
       !!source?.map &&
-      (/ikea\/floor|herringbone|diffuse\.jpg|ee604ccf/i.test(hint) ||
+      (/(?:ikea|clodis)\/floor|herringbone|diffuse\.jpg|ee604ccf/i.test(hint) ||
         /files\/decor|\/decor\/|material_2|ldsp|step5|фасад|белый/i.test(hint) ||
         source.userData?.__cldStep5DecorMap === true ||
         source.userData?.step5DecorApplied === true ||

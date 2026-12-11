@@ -1,6 +1,6 @@
 /**
  * IKEA_PORT Stage 4 — explicit lighting config (not lab globals).
- * Sources: docs/ikea-kitchen-shadow-dump live UBO + public/ikea-kitchen-ibl.
+ * Sources: docs/ikea-kitchen-shadow-dump live UBO + public/clodis-kitchen-ibl.
  */
 
 /** Ambient from light UBO binding 0 (live capture). */
@@ -38,7 +38,7 @@ export const IKEA_PORT_MATERIAL_BRIDGE = Object.freeze({
   shininessFloor: 0.01,
 });
 
-export const IKEA_PORT_ASSET_BASE = '/ikea-kitchen-ibl/default';
+export const IKEA_PORT_ASSET_BASE = '/clodis-kitchen-ibl/default';
 
 export const IKEA_PORT_CUBE_FACES = Object.freeze([
   'px', 'nx', 'py', 'ny', 'pz', 'nz',

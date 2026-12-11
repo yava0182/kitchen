@@ -175,9 +175,9 @@ class Room {
 
     const textureLoader = new THREE.TextureLoader();
     /** Как Exp14 lab / IKEA PORT: diffuse.jpg (светлый паркет под Phong). */
-    const floorTextureUrl = '/images/textures/ikea/floor/diffuse.jpg';
+    const floorTextureUrl = '/images/textures/clodis/floor/diffuse.jpg';
     const floorFallbackUrl =
-      '/images/textures/ikea/floor/ee604ccf7d4ed0ec53b5d8cf0032e707.jpg';
+      '/images/textures/clodis/floor/ee604ccf7d4ed0ec53b5d8cf0032e707.jpg';
     const floorTileSize = 640;
 
     const bindFloorMapToCoating = (texture) => {
@@ -232,7 +232,7 @@ class Room {
       floorTextureUrl,
       (texture) => {
         texture.needsUpdate = false;
-        console.log('✅ Текстура пола (IKEA diffuse.jpg):', floorTextureUrl);
+        console.log('✅ Текстура пола (Clodis diffuse.jpg):', floorTextureUrl);
         this.floorTexture = texture;
         applyFloorTexSettings(texture);
         if (typeof window.__cldResyncIkeaRoomFloorMap === 'function') {
@@ -243,7 +243,7 @@ class Room {
       },
       undefined,
       () => {
-        console.warn('⚠️ IKEA floor texture missing, fallback:', floorFallbackUrl);
+        console.warn('⚠️ Clodis floor texture missing, fallback:', floorFallbackUrl);
         textureLoader.load(floorFallbackUrl, (texture) => {
           texture.needsUpdate = false;
           this.floorTexture = texture;
@@ -373,9 +373,9 @@ class Room {
     this.wallSegments = segments.slice();
 
     const textureLoader = new THREE.TextureLoader();
-    const floorTextureUrl = '/images/textures/ikea/floor/diffuse.jpg';
+    const floorTextureUrl = '/images/textures/clodis/floor/diffuse.jpg';
     const floorFallbackUrl =
-      '/images/textures/ikea/floor/ee604ccf7d4ed0ec53b5d8cf0032e707.jpg';
+      '/images/textures/clodis/floor/ee604ccf7d4ed0ec53b5d8cf0032e707.jpg';
     const floorTileSize = 640;
 
     const applyFloorTexSettings = (texture) => {

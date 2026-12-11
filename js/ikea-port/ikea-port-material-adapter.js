@@ -12,7 +12,7 @@ import {
 import {
   classifyIkeaPortMatRole,
   applyIkeaPortParityPreset,
-} from './ikea-port-parity-materials.js?v=20261118-adminWt1';
+} from './ikea-port-parity-materials.js?v=20261211-clodisTex1';
 
 /** @type {WeakMap<THREE.Material, THREE.ShaderMaterial>} */
 const _proxyBySource = new WeakMap();

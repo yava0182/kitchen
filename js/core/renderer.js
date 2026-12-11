@@ -13,7 +13,7 @@ import { getRoomLightingPreset } from './room-lighting-presets.js?v=20261110-ike
 import {
   isIkeaPortMode,
   renderIkeaPortFrame,
-} from '../ikea-port/ikea-port-lifecycle.js?v=20261118-adminWt1';
+} from '../ikea-port/ikea-port-lifecycle.js?v=20261211-clodisTex1';
 
 const ROOM_QUALITY_PROFILES = {
   normal: { minPr: 1, maxPr: 2, maxMp: 8 },

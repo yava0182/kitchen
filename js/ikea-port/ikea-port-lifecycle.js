@@ -32,7 +32,7 @@ import {
 import {
   describeIkeaPortParityMaterials,
   preloadIkeaPortLiveOakMap,
-} from './ikea-port-parity-materials.js?v=20261118-adminWt1';
+} from './ikea-port-parity-materials.js?v=20261211-clodisTex1';
 import {
   IKEA_PORT_SPECULAR_AO,
   IKEA_PORT_GEO_AA,
