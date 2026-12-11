@@ -5722,7 +5722,7 @@
           // Тип 1: одна деталь, пласть; начало координат — верхняя плоскость по центру
           objs.push(makePanel(W, H, D, 0, 0, 0));
         } else if (setupType === 2) {
-          // Тип 2: L — детали в габарите рамки W×H×D (как PlanPlace / admin-new-bundle-r4).
+          // Тип 2: L — детали в габарите рамки W×H×D (как admin-new-bundle-r4).
           const Wdetail = Math.max(T, W - T);
           const cxVert = -W / 2 + T / 2;
           objs.push(makePanel(T, H, D, cxVert, 0, 0));
@@ -5730,7 +5730,7 @@
           const cyHor = -(H / 2 - T / 2);
           objs.push(makePanel(Wdetail, T, D, cxHor, cyHor, 0));
         } else if (setupType === 3) {
-          // Тип 3: T — стойка у левой грани рамки, полка по центру высоты (реф PlanPlace).
+          // Тип 3: T — стойка у левой грани рамки, полка по центру высоты (legacy).
           const halfW = W / 2;
           objs.push(makePanel(T, H, D, -halfW + T / 2, 0, 0));
           objs.push(makePanel(W - T, T, D, T / 2, 0, 0));
@@ -20593,7 +20593,7 @@
           return true;
         }
 
-        // PlanPlace: type:module + element_type + id — плоский лист в дереве;
+        // Legacy: type:module + element_type + id — плоский лист в дереве;
         // внутренности (section/wall) поднимаются при сборке из карточки / template_tree.
         // Не разворачивать catalog_29 в UI: иначе заглушка/ящик/планка получают ▶,
         // а catalog_38/27 — нет. Полка 16 мм — отдельно в __cldApplyFlatCatalogModuleNode
@@ -23008,7 +23008,7 @@
           if (typeof window.__cldEnsureFormulaButtons === 'function') window.__cldEnsureFormulaButtons();
         }
 
-        /** Реф PlanPlace type:tabletop — Материал (Выбрать) + can_change/can_group/can_euro; без g0/кромок стенки. */
+        /** Legacy type:tabletop — Материал (Выбрать) + can_change/can_group/can_euro; без g0/кромок стенки. */
         function showCountertopSections() {
           const detailSpecific = document.getElementById('catalog-constructor-detail-specific');
           const materialSection = document.getElementById('catalog-constructor-material-section');
@@ -23195,7 +23195,7 @@
           if (typeof window.__cldEnsureFormulaButtons === 'function') window.__cldEnsureFormulaButtons();
         }
 
-        /** Реф PlanPlace type:cokol — Цоколь / Выбрать / can_change / lock height; без материала стенки и кромок. */
+        /** Legacy type:cokol — Цоколь / Выбрать / can_change / lock height; без материала стенки и кромок. */
         function showPlinthSections() {
           const detailSpecific = document.getElementById('catalog-constructor-detail-specific');
           const materialSection = document.getElementById('catalog-constructor-material-section');
@@ -24261,7 +24261,7 @@
         }
 
         /**
-         * Реф PlanPlace: furniture и CabinetHole используют один frame шаблона;
+         * Legacy: furniture и hole используют один frame шаблона;
          * дочерняя единая 3D-модель остаётся в локальном (0,0,0).
          */
         async function _spawnJointSchemeModels(detailNode, jointIdxs, scheme, facing) {
@@ -24617,7 +24617,7 @@
         }
 
         /**
-         * Якорь как в реф-JSON PlanPlace + joint-panel-local.buildSetup3FurnitureAnchor:
+         * Якорь как в реф-JSON + joint-panel-local.buildSetup3FurnitureAnchor:
          * Левый бок v: x=8 (half), верх y=s:y+16 rot.z=90, низ y=-16 rot.z=-90, z=шов.
          */
         function _buildRefFurnitureAnchorPose(detailNode, jointIdx, seamPosMm) {
@@ -30046,7 +30046,7 @@
           // в админке модалка может показывать устаревший список до перезагрузки страницы.
           try { window.__CLD_CATALOGS_DATA = {}; } catch (_) {}
 
-          // Реф PlanPlace: тип «Цоколь» (cokol) — только Тип + Название, без плиток стенок.
+          // Legacy: тип «Цоколь» (cokol) — только Тип + Название, без плиток стенок.
           // Сетка «Задняя фронтальная / Вертикальная…» только у detail/wall.
           // Реф ПП: type tabletop — НЕ сетка стенок. Декор из libs.tabletop (Модели столешницы).
           const MUST_PICK_DETAIL_LAYOUT = new Set([
@@ -30892,7 +30892,7 @@
                 if (lbl) lbl.textContent = 'Модели столешницы';
                 if (hint) {
                   hint.textContent =
-                    'Реф PlanPlace: каталог «Столешница → Модели столешницы» (не детали корпуса).';
+                    'Каталог «Столешница → Модели столешницы» (не детали корпуса).';
                 }
                 initTabletopPicker();
               } else if (isModel) {
@@ -31329,7 +31329,7 @@
               newNode.nodeData.c_rot = newNode.nodeData.c_rot || { x: 0, y: 0, z: 0 };
             }
 
-            // Реф PlanPlace type:cokol / id:cokol_front — планка без выбора «типа детали».
+            // Legacy type:cokol / id:cokol_front — планка без выбора «типа детали».
             // size.x = s:x; высота секции; толщина 16 (МДФ); передняя грань у передов опор (s:z-30).
             if (selectedType === 'plinth') {
               newNode.nodeData.name = elementName || 'Цоколь';
@@ -35731,7 +35731,7 @@
 
         function nodeToParams(nodeEl, path) {
           const nodeType = nodeEl.getAttribute('data-node-type') || 'section';
-          // Синтетические строки «Крепёж» в дереве — только UI, не wall в JSON (как PlanPlace: jointSchemes + furniture).
+          // Синтетические строки «Крепёж» в дереве — только UI, не wall в JSON (jointSchemes + furniture).
           if (
             nodeType === 'joint_fitting' ||
             nodeEl.getAttribute('data-cld-synthetic') === '1' ||
@@ -37350,7 +37350,7 @@
               }
               n.children = [];
               if (!n.layout_role && !n.sectionLayoutRole) n.layout_role = 'shelf';
-              // PlanPlace: фурнитура не в дереве UI, но в 3D превью — stamp jointSchemes с карточки полки.
+              // Legacy: фурнитура не в дереве UI, но в 3D превью — stamp jointSchemes с карточки полки.
               __ppStampFlatShelfJointSchemesFromCatalog(n);
             }
           }

@@ -6005,7 +6005,7 @@ document.addEventListener('DOMContentLoaded', function (){
 
               <!-- Размеры и цены: PP item.sizes[] (cokol_size_variant_card) -->
               <div class="tab-pane" id="plinth-tab-sizes">
-                <p style="color:#6b7280; margin-top:0;">Варианты размеров как в PlanPlace (<code>sizes[]</code>). Для плитного материала длина/толщина наследуются от плиты на сцене.</p>
+                <p style="color:#6b7280; margin-top:0;">Варианты размеров модуля (<code>sizes[]</code>). Для плитного материала длина/толщина наследуются от плиты на сцене.</p>
                 <div id="plinth-sizes-list"></div>
                 <div class="mb-3" style="margin-top:8px;">
                   <button type="button" class="btn btn-sm btn-outline btn-primary" id="plinth-sizes-add-btn">Добавить</button>
@@ -12145,7 +12145,7 @@ document.addEventListener('DOMContentLoaded', function (){
                   <div id="tab-content-computed" class="tab-content" style="display: none;">
                     <div style="padding:10px 0;">
                       <p style="font-size:13px;color:#374151;margin:0 0 10px 0;">
-                        <strong>Вычисляемые значения</strong> — как в PlanPlace (выражения модуля).
+                        <strong>Вычисляемые значения</strong> — выражения модуля (<code>s:</code> / <code>v:</code>).
                       </p>
                       <div id="cld-computed-container" style="border:1px solid #e5e7eb; border-radius:6px; padding:12px; background:#fff; min-height:120px;">
                         <textarea id="cld-computed-json" class="form-control" rows="12" style="font-family:ui-monospace,monospace;font-size:12px;" placeholder='{&#10;  &quot;key&quot;: &quot;expr&quot;&#10;}'></textarea>
@@ -12180,7 +12180,7 @@ document.addEventListener('DOMContentLoaded', function (){
                   <div id="tab-content-price-positions" class="tab-content" style="display: none;">
                     <div style="padding:10px 0;">
                       <p style="font-size:13px;color:#374151;margin:0 0 10px 0;">
-                        <strong>Позиции прайс-листа</strong> — как в PlanPlace.
+                        <strong>Позиции прайс-листа</strong> — позиции каталога.
                       </p>
                       <div id="cld-price-positions-container" style="border:1px solid #e5e7eb; border-radius:6px; padding:12px; background:#fff;">
                         <table class="table table-sm" style="margin:0;font-size:13px;">
@@ -13281,7 +13281,7 @@ document.addEventListener('DOMContentLoaded', function (){
                     <div id="scheme-cabinet-model-selected" style="display:none;margin-top:6px;font-size:13px;">
                       <span id="scheme-cabinet-model-label" style="font-weight:600;"></span>
                     </div>
-                    <div style="margin-top:4px;font-size:11px;color:#999;">При «Установить» на детали создаются дети type:model (как в PlanPlace), плюс отверстия по шаблону.</div>
+                    <div style="margin-top:4px;font-size:11px;color:#999;">При «Установить» на детали создаются дети type:model, плюс отверстия по шаблону.</div>
                   </div>
                 </div>
                 <hr style="margin:16px 0;">
@@ -13423,7 +13423,7 @@ document.addEventListener('DOMContentLoaded', function (){
             '<div id="' + id + '" class="admin-page" style="display:none;">' +
             '<div class="row wrapper border-bottom white-bg page-heading"><div class="col-lg-12"><h2>' + title + '</h2></div></div>' +
             '<div class="wrapper wrapper-content"><div class="ibox"><div class="ibox-content">' +
-            '<p style="font-size:14px;color:#374151;margin:0 0 8px 0;"><strong>Раздел как в PlanPlace.</strong> Полноценный UI ещё не перенесён.</p>' +
+            '<p style="font-size:14px;color:#374151;margin:0 0 8px 0;"><strong>Раздел в разработке.</strong> Полноценный UI ещё не перенесён.</p>' +
             '<p style="font-size:13px;color:#6b7280;margin:0;">' + note + '</p>' +
             '<p style="font-size:12px;color:#9ca3af;margin:12px 0 0 0;">См. <code>docs/ADMIN-PP-PARITY.md</code>. Данные выгрузить из кабинета до 15.12.2026.</p>' +
             '</div></div></div></div>';
@@ -13924,7 +13924,7 @@ document.addEventListener('DOMContentLoaded', function (){
     import * as wallShape from '/js/constructor/cld-wall-shape.js?v=20261011-wallshape1';
     window.__cldWallShapeMod = wallShape;
   </script>
-  <script defer src="/js/admin/admin-new-bundle.js?v=20261112-wingCanon1"></script>
+  <script defer src="/js/admin/admin-new-bundle.js?v=20261211-ppScrub1"></script>
   <script defer src="/js/admin/admin-plinth-models.js?v=20261022-list-ui12"></script>
   <script defer src="/js/admin/admin-tabletop-models.js?v=20261022-tt-stand5"></script>
   <!-- PreviewBridge отключён: sync/mount как в 1.345 (бандл). -->

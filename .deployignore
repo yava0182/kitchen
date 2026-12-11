@@ -33,7 +33,7 @@ src/
 vendor/facade-item-edit-ref.html
 dist-production/
 
-# --- Public ship hygiene (hide PlanPlace / dead mirrors) ---
+# --- Public ship hygiene (dead mirrors / dump helpers) ---
 # Legacy seat API (room uses js/clodis-load-model.js). Keep in git for local ref.
 js/planplace-load-model.js
 # Obsolete room builder (live = ClodisBuilder-builderScale2.js)
@@ -49,3 +49,8 @@ scripts/pp-dump*
 **/*.broken*
 **/*corrupt*
 index.html.broken*
+
+# Example stubs
+**/*.example
+js/Furniture.ts.example
+

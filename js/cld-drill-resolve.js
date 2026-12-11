@@ -1,5 +1,5 @@
 /**
- * CAD single-chain: присадка Furniture_* (как мировой CAD / PlanPlace).
+ * CAD single-chain: присадка Furniture_* (мировой CAD).
  *
  * Единственный модуль математики. Превью / комната / CFRN только вызывают API.
  * Нет веток «guides», mirror 8↔9, world+I, FORCE.

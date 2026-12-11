@@ -18,7 +18,7 @@ const _DRILL_DIR_VEC = {
   '-z': [0, 0, -1],
 };
 
-/** Направление ключа шаблона в мире через базис кадра (PlanPlace: R · templateDir). */
+/** Направление ключа шаблона в мире через базис кадра (R · templateDir). */
 export function jointTemplateDirWorldFromFrame(dirKey, eX, eY, eZ) {
   const k = String(dirKey || '-z').toLowerCase();
   const arr = _DRILL_DIR_VEC[k] || _DRILL_DIR_VEC['-z'];
@@ -383,7 +383,7 @@ export function normalizeSetup3Hole(h) {
   };
 }
 
-/** BBox макета buildPanels(2|3) в единицах сцены админки (как admin-new-bundle-r4 / PlanPlace). */
+/** BBox макета buildPanels(2|3) в единицах сцены админки (admin-new-bundle-r4). */
 export function buildSetup3AdminMockBBoxes(fw, fh, fd, U, setupType = 3) {
   const T = 16 * U;
   const W = fw * U;

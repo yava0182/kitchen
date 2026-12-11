@@ -1,6 +1,6 @@
 /**
  * Админка: Столешница → Модели.
- * Схема PlanPlace catalog/item/tabletop (tabletop_items.js):
+ * Схема catalog/item/tabletop (tabletop_items.js):
  *   name/code/has_trap/icon/category[]/active/order
  *   params.mat_mode 0|1, variants[], trap_variants[], sections (EURO_CUT…), accessories
  */

@@ -2,8 +2,8 @@
 // Переименуйте Furniture.js в Furniture.ts и используйте этот код как основу
 
 import * as THREE from 'three';
-import type { PlanPlaceData, FurnitureParams } from './types';
-import { PlanPlaceBuilder } from './PlanPlaceBuilder';
+import type { ClodisCardData, FurnitureParams } from './types';
+import { ClodisCardBuilder } from './ClodisCardBuilder';
 
 /**
  * Furniture class - represents furniture with pivot at back-left-bottom (CAD axiom)
@@ -15,14 +15,14 @@ export class Furniture {
   public bbox: THREE.Box3;
   public meshes: THREE.Mesh[];
 
-  constructor(planPlaceData: PlanPlaceData | null = null, params: FurnitureParams = {}) {
+  constructor(cardData: ClodisCardData | null = null, params: FurnitureParams = {}) {
     this.group = new THREE.Group();
     this.bbox = new THREE.Box3();
     this.meshes = [];
 
-    if (planPlaceData) {
-      // Build from PlanPlace JSON structure
-      this.buildFromPlanPlace(planPlaceData, params);
+    if (cardData) {
+      // Build from Clodis JSON structure
+      this.buildFromClodisCard(cardData, params);
     } else {
       // Create placeholder box (simple geometry for testing)
       this.createPlaceholder();
@@ -39,17 +39,17 @@ export class Furniture {
   }
 
   /**
-   * Build furniture from PlanPlace JSON structure
+   * Build furniture from Clodis JSON structure
    */
-  buildFromPlanPlace(jsonData: PlanPlaceData, params: FurnitureParams = {}): void {
-    // Use PlanPlaceBuilder to construct geometry
-    if (typeof PlanPlaceBuilder === 'undefined') {
-      console.error('PlanPlaceBuilder is not loaded');
+  buildFromClodisCard(jsonData: ClodisCardData, params: FurnitureParams = {}): void {
+    // Use ClodisCardBuilder to construct geometry
+    if (typeof ClodisCardBuilder === 'undefined') {
+      console.error('ClodisCardBuilder is not loaded');
       this.createPlaceholder();
       return;
     }
 
-    const builder = new PlanPlaceBuilder();
+    const builder = new ClodisCardBuilder();
     const builtGroup = builder.buildFromJSON(jsonData, params);
 
     // Add all meshes from built group
@@ -63,9 +63,9 @@ export class Furniture {
     this.group.add(builtGroup);
 
     // Log for debugging
-    console.log('PlanPlace furniture built, meshes count:', this.meshes.length);
+    console.log('Clodis furniture built, meshes count:', this.meshes.length);
     if (this.meshes.length === 0) {
-      console.warn('No meshes found in PlanPlace furniture!');
+      console.warn('No meshes found in Clodis furniture!');
     }
   }
 

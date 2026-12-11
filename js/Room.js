@@ -168,7 +168,7 @@ class Room {
   buildRectangularRoom() {
     const wallThickness = 100; // 100mm = 10cm thickness for walls, floor, ceiling
 
-    // Пол: жилой объём пустой (как PlanPlace / kitchen planner).
+    // Пол: жилой объём пустой (kitchen planner).
     // Основание — коробка наружу вниз от Y=0; паркет — плоскость на логическом полу.
     const T = wallThickness;
     const baseThickness = T;

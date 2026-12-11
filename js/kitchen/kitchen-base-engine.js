@@ -766,7 +766,7 @@ export function applyPlaceVariables(moduleVars, sizing) {
 }
 
 /**
- * Нормализация дерева НМ перед build (как PlanPlace vars):
+ * Нормализация дерева НМ перед build (vars модуля):
  * - size.y опор → v:h_bottom
  * - spec.id опор → cabinet_model из профиля / data.kitchenSupports (по высоте проекта)
  * - pos / size.xz / pivot НЕ трогаем — 1:1 с JSON конструктора

@@ -1,6 +1,6 @@
 /**
  * Только классификация «полка 16 мм» (fill_module), не «разворачивать ли в дереве админки».
- * Вставка catalog_29 в дерево — как PlanPlace: плоский module + live_catalog / template_tree
+ * Вставка catalog_29 в дерево — плоский module + live_catalog / template_tree
  * (см. __cldShouldInsertAsFlatCatalogModule). Планки/ящик/заглушка — тоже плоский лист;
  * полка — отдельный путь size.y=16 + role shelf.
  */

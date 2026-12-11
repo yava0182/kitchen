@@ -1,6 +1,6 @@
 /**
  * Админка: Цоколь → Модели цоколя.
- * Схема PlanPlace catalog/item/cokol (из cokol_item.js):
+ * Схема catalog/item/cokol (из cokol_item.js):
  *   sizes[] / sizes_radius[], related_changing*,
  *   params: mat_mode 0|1|3, p_mat_variants, side_acc_*, models, conns, spec.butts
  * Плоские heightMm/thicknessMm — алиасы для picker в конструкторе.
