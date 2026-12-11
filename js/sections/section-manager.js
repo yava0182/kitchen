@@ -36,7 +36,7 @@ import {
   validateKitchenBaseCellWidthMm,
   findKitchenBaseInSectionZone,
   getKitchenBaseWidthLimitsMm,
-} from '../furniture/furniture-manager.js?v=20261118-plinthInset16';
+} from '../furniture/furniture-manager.js?v=20261211-oneBuild2b';
 import {
   computeFurnitureWorldBBoxNoAo,
   computeFurnitureLayoutWorldBBoxNoAo,
@@ -701,7 +701,7 @@ export function syncCellVolumeMeshes() {
   if (!__inspectPivotsOn) __hideAllSectionNicheDebug();
   __hideLegacyZoneDebugMeshes();
 
-  // IKEA-mode: cells UI off ? hide all grid layers (code kept).
+  // Clodis-mode: cells UI off ? hide all grid layers (code kept).
   if (!__kitchenCellsUiEnabled()) {
     state.showSingleZones = false;
     state.showDoubleZones = false;
@@ -1021,7 +1021,7 @@ export function ensureCellVolumesAfterNmPlace() {
   syncCellVolumeMeshes();
 }
 
-/** ???/???? UI ????? ??? ???????? ????. false = ??? IKEA. */
+/** ???/???? UI ????? ??? ???????? ????. false = ??? Clodis. */
 export function setKitchenCellsUiEnabled(on) {
   state.kitchenCellsUiEnabled = !!on;
   if (!on) {
@@ -1830,7 +1830,7 @@ export function reconcileSectionSideTrimForWall(wallName, opts = {}) {
       },
       sec
     );
-    // смï¿½ï¿½ï¿½ смï¿½ï¿½ï¿½ MeshStandard смï¿½ step5/IKEA > смï¿½ï¿½ï¿½ï¿½ смï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ (ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ смï¿½ï¿½ï¿½ place-lite).
+    // смï¿½ï¿½ï¿½ смï¿½ï¿½ï¿½ MeshStandard смï¿½ step5/Clodis > смï¿½ï¿½ï¿½ï¿½ смï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ (ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ смï¿½ï¿½ï¿½ place-lite).
     try {
       applyStep5DecorToFurnitureGroupImmediate(sec.group);
     } catch (_) {}
@@ -11277,7 +11277,7 @@ function addSectionDimensionLabels(
 
 function updateSectionDimensionLabels() {
   if (!state.sectionDimensionLabels) return;
-  // IKEA-mode: ??????? ????? ????? (56.4 ? ?.?.) ??????.
+  // Clodis-mode: ??????? ????? ????? (56.4 ? ?.?.) ??????.
   if (state.kitchenCellsUiEnabled === false) {
     Object.values(state.sectionDimensionLabels).forEach((labels) => {
       labels?.forEach((label) => {
@@ -12314,8 +12314,8 @@ function _queueDeferredClodisResize(grp, sectionData, targetSize) {
         _deferredClodisResizeRaf = raf(pump);
       } else {
         try {
-          if (typeof window !== 'undefined' && typeof window.__cldScheduleIkeaRoomLightSync === 'function') {
-            window.__cldScheduleIkeaRoomLightSync();
+          if (typeof window !== 'undefined' && typeof window.__cldScheduleClodisRoomLightSync === 'function') {
+            window.__cldScheduleClodisRoomLightSync();
           }
         } catch (_) {}
       }
@@ -12342,8 +12342,8 @@ function _queueDeferredClodisResize(grp, sectionData, targetSize) {
       _deferredClodisResizeRaf = raf(pump);
     } else {
       try {
-        if (typeof window !== 'undefined' && typeof window.__cldScheduleIkeaRoomLightSync === 'function') {
-          window.__cldScheduleIkeaRoomLightSync();
+        if (typeof window !== 'undefined' && typeof window.__cldScheduleClodisRoomLightSync === 'function') {
+          window.__cldScheduleClodisRoomLightSync();
         }
       } catch (_) {}
     }
@@ -13289,7 +13289,7 @@ function updateFurnitureInSection(sectionData, opts = {}) {
   }
 
   /**
-   * Studio: place смï¿½ bind'ï¿½ï¿½ смï¿½ï¿½ï¿½ смï¿½ï¿½; onlyUuids ï¿½ skip (ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ смï¿½ см IKEA).
+   * Studio: place смï¿½ bind'ï¿½ï¿½ смï¿½ï¿½ï¿½ смï¿½ï¿½; onlyUuids ï¿½ skip (ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ смï¿½ см Clodis).
    *  pass /   ForRoots  .
    */
   if (!onlyUuids) {
@@ -13311,8 +13311,8 @@ function updateFurnitureInSection(sectionData, opts = {}) {
     } catch (_) {}
   } else {
     try {
-      if (typeof window.__cldScheduleIkeaRoomLightSync === 'function') {
-        window.__cldScheduleIkeaRoomLightSync();
+      if (typeof window.__cldScheduleClodisRoomLightSync === 'function') {
+        window.__cldScheduleClodisRoomLightSync();
       }
     } catch (_) {}
   }

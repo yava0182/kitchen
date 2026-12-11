@@ -16,7 +16,7 @@
 (function (root) {
   'use strict';
 
-  const VERSION = '20261211-oneBuild2';
+  const VERSION = '20261211-oneBuild2b';
 
   function normalizePivotCode(pivot) {
     if (typeof pivot === 'string') {

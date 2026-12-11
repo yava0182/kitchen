@@ -4945,10 +4945,11 @@ class ClodisBuilder {
     const roomMode = this._roomStep5Active();
     const roomInside = !templateMat && this._roomStep5InsideDecorActive();
     // Доска цоколя (plinth/cokol): как в админке — белый LDSP, не декор фасада/шага 5.
+    // g2/g3 (уголок/планка приставки): как админ CabinetWall — декор «снаружи» ИЛИ texture/id с карточки.
     const itemDecorUrl = isPlinthBoard
       ? null
-      : isFacadeGroup && this.decorOutside
-        ? null
+      : isFacadeGroup
+        ? this._resolveWallItemExplicitDecorUrl(item) || this._resolveWallItemDecorUrlFromLib(item)
         : templateMat
           ? this._resolveWallItemExplicitDecorUrl(item) || this._resolveWallItemDecorUrlFromLib(item)
           : roomMode
@@ -5014,6 +5015,12 @@ class ClodisBuilder {
     if (isCountertopBoard && (tabletopTexUrl || item?.material_id || item?.spec?.material?.id)) {
       // Админка → комната: wrap/stretch/rotated из tabletop_items, не грубый repeat/1000.
       this._loadTabletopBoardTexture(material, item, texRepeatX, texRepeatY);
+    } else if (isFacadeGroup && bodyTex) {
+      // Сначала «снаружи» шага 5 (как фасад), UV по детали — не root шкафа.
+      this._loadWallBodyTexture(material, bodyTex, texRepeatX, texRepeatY);
+    } else if (isFacadeGroup && hasItemDecor) {
+      // Нет колеса — текстура/id с карточки (catalog_45 g2/g3 «Деталь»), как админ.
+      this._loadWallBodyTexture(material, itemDecorUrl, texRepeatX, texRepeatY);
     } else if (roomInside && bodyTex) {
       this._loadWallBodyTexture(material, bodyTex, texRepeatX, texRepeatY);
     } else if (hasItemDecor) {
@@ -5238,7 +5245,8 @@ class ClodisBuilder {
         wallGroup.userData.step5MaterialId = Number(step5MatId);
       }
     }
-    if (hasItemDecor && (templateMat || !roomMode)) {
+    if (hasItemDecor && (templateMat || !roomMode || isFacadeGroup)) {
+      // g2/g3: помечаем карточный декор, чтобы refresh мог fallback без колеса (уголок приставки).
       coreMesh.userData.catalogMaterialFromItem = true;
       coreMesh.userData.catalogExplicitDecor = true;
       wallGroup.userData.catalogMaterialFromItem = true;

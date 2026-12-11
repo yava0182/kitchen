@@ -23,7 +23,7 @@ import {
   refreshFurnitureDecors,
   initStep5DefaultDecorsFromRoomConfig,
   rebuildAllRoomFurnitureForStep4Toggles,
-} from '../furniture/furniture-manager.js?v=20261118-plinthInset16';
+} from '../furniture/furniture-manager.js?v=20261211-oneBuild2b';
 import { getEndCabinetRule } from '../sections/section-end-cabinet.js?v=20260917-endcab-nobridge';
 import { initColorWheel } from './color-wheel.js?v=20261118-step5Color2';
 import { mergeRoomStepsConfigPreservingLocal, writeRoomStepsConfig } from '../sections/trim-part-registry.js?v=20260902-room-edit-p1';
@@ -2241,8 +2241,8 @@ export function goToStep(stepNumber, stepTitle, stepBuilder) {
         syncRoomLifestyleForStep(7, window.__cldRoomScene)
           .then(() => {
             try {
-              if (typeof window.__cldScheduleIkeaRoomLightSync === 'function') {
-                window.__cldScheduleIkeaRoomLightSync();
+              if (typeof window.__cldScheduleClodisRoomLightSync === 'function') {
+                window.__cldScheduleClodisRoomLightSync();
               }
             } catch (_) {}
           })
@@ -2304,7 +2304,7 @@ export function goToRoomStepByNumber(stepNumber) {
     try {
       window.__cldSyncAllRoomCabinetStudio?.(window.__cldRoomScene);
     } catch (e) {
-      console.warn('[IKEA v0] cabinet sync on step', step, e);
+      console.warn('[Clodis beauty] cabinet sync on step', step, e);
     }
   }
   return true;

@@ -14,7 +14,7 @@ import {
   finishFurnitureDragFromCanvas,
   updateFurnitureHoverHighlight,
   clearAllFurnitureHighlights,
-} from '../furniture/furniture-manager.js?v=20261118-plinthInset16';
+} from '../furniture/furniture-manager.js?v=20261211-oneBuild2b';
 import { isPendingEndCabinetModule } from '../sections/section-end-cabinet.js?v=20260917-endcab-nobridge';
 import { updateRoomDimensionLabels } from '../ui/scene-icons.js?v=20261027-nmu142q';
 import { getWallAxes } from '../utils/wall-coords.js';
@@ -26,26 +26,26 @@ const DEFAULT_ZOOM_EXP_FACTOR = 0.0012;     // lower = smoother wheel response
 const ZOOM_TARGET_PULL = 0.88; // target тянется к hit — orbit остаётся на шкафе
 
 /**
- * Live IKEA OrbitPlannerCamera.drag_input (2026-09-04 measure):
+ * Live Clodis OrbitPlannerCamera.drag_input (2026-09-04 measure):
  *   pitch += -delta_y * 2ПЂ;  yaw += delta_x * 2ПЂ * aspect
  * where delta_x = dx/width, delta_y = dy/height в†’ rad/px = 2ПЂ / clientHeight.
  * Babylon Camera.inertia 0.9 is unused by orbit (no release coast).
  * During LMB: snap to desired (pointer follow).
  *
- * Pitch limits (ikea-v1631 OrbitPlannerCamera):
+ * Pitch limits (clodis-v1631 OrbitPlannerCamera):
  *   MAX_PITCH = ПЂ/2 в€’ 0.01 в†’ phi в€€ [0.01, ПЂв€’0.01] in Three spherical (Y-up).
  *   ground: camera.y в‰Ґ max(0.1, 2Г—nearPlane) m в†’ 200 mm; clamp phi via acos.
  */
-const IKEA_ORBIT_RAD_PER_TURN = Math.PI * 2;
+const Clodis_ORBIT_RAD_PER_TURN = Math.PI * 2;
 /** Dump: MAX_PITCH = Math.PI/2 - 0.01 */
-const IKEA_MAX_PITCH = Math.PI / 2 - 0.01;
-const IKEA_PHI_MIN = Math.PI / 2 - IKEA_MAX_PITCH; // в‰€ 0.01
-const IKEA_PHI_MAX = Math.PI / 2 + IKEA_MAX_PITCH; // в‰€ ПЂ в€’ 0.01
+const Clodis_MAX_PITCH = Math.PI / 2 - 0.01;
+const Clodis_PHI_MIN = Math.PI / 2 - Clodis_MAX_PITCH; // в‰€ 0.01
+const Clodis_PHI_MAX = Math.PI / 2 + Clodis_MAX_PITCH; // в‰€ ПЂ в€’ 0.01
 /**
  * Dump: get_ground_collision_radius = max(0.1, 2 * ALLOWED_PLANE.near), near=0.1 в†’ 0.2 m.
  * Наша сцена в мм.
  */
-const IKEA_GROUND_COLLISION_RADIUS_MM = 200;
+const Clodis_GROUND_COLLISION_RADIUS_MM = 200;
 
 const _zoomWheelForward = new THREE.Vector3();
 const _zoomWheelDirToHit = new THREE.Vector3();
@@ -82,13 +82,13 @@ function getRoomFloorWorldYMm() {
 }
 
 /**
- * IKEA: camera = pivot в€’ offsetГ—forward; pitch в‰¤ asin((pivot.yв€’r)/offset).
+ * Clodis: camera = pivot в€’ offsetГ—forward; pitch в‰¤ asin((pivot.yв€’r)/offset).
  * Three spherical: eye.y = target.y + radiusГ—cos(phi) в‰Ґ floor + r в†’ phi в‰¤ acos(...).
  */
-function clampOrbitPhiIkea(phi, radiusMm, targetYMm) {
-  let phiMin = IKEA_PHI_MIN;
-  let phiMax = IKEA_PHI_MAX;
-  const g = getRoomFloorWorldYMm() + IKEA_GROUND_COLLISION_RADIUS_MM;
+function clampOrbitPhiClodis(phi, radiusMm, targetYMm) {
+  let phiMin = Clodis_PHI_MIN;
+  let phiMax = Clodis_PHI_MAX;
+  const g = getRoomFloorWorldYMm() + Clodis_GROUND_COLLISION_RADIUS_MM;
   const r = Math.max(1e-6, Number(radiusMm) || 0);
   const cosLim = THREE.MathUtils.clamp((g - targetYMm) / r, -1, 1);
   const phiGroundMax = Math.acos(cosLim);
@@ -99,7 +99,7 @@ function clampOrbitPhiIkea(phi, radiusMm, targetYMm) {
   return Math.max(phiMin, Math.min(phiMax, phi));
 }
 
-/** Re-apply IKEA phi clamp to positionDesired (after pan / zoom). */
+/** Re-apply Clodis phi clamp to positionDesired (after pan / zoom). */
 function clampOrbitEyeAboveGround() {
   const rig = state.cameraRig;
   if (!rig?.positionDesired || !rig?.targetDesired) return;
@@ -107,18 +107,18 @@ function clampOrbitEyeAboveGround() {
   const radius = _orbitOffset.length();
   if (radius < 1e-6) return;
   _orbitSpherical.setFromVector3(_orbitOffset);
-  const phi = clampOrbitPhiIkea(_orbitSpherical.phi, radius, rig.targetDesired.y);
+  const phi = clampOrbitPhiClodis(_orbitSpherical.phi, radius, rig.targetDesired.y);
   if (Math.abs(phi - _orbitSpherical.phi) < 1e-8) return;
   _orbitSpherical.phi = phi;
   _orbitOffset.setFromSpherical(_orbitSpherical);
   rig.positionDesired.copy(rig.targetDesired).add(_orbitOffset);
 }
 
-/** @returns {number} radians per pixel (IKEA dump) */
-function getIkeaOrbitRadPerPx() {
+/** @returns {number} radians per pixel (Clodis dump) */
+function getClodisOrbitRadPerPx() {
   const h = state.renderer?.domElement?.clientHeight;
-  if (Number.isFinite(h) && h > 1) return IKEA_ORBIT_RAD_PER_TURN / h;
-  return IKEA_ORBIT_RAD_PER_TURN / 900;
+  if (Number.isFinite(h) && h > 1) return Clodis_ORBIT_RAD_PER_TURN / h;
+  return Clodis_ORBIT_RAD_PER_TURN / 900;
 }
 
 /** Room clip planes (mm). Near scales with dist to target — stable depth at ~4 m, close-up ok. */
@@ -188,7 +188,7 @@ function ensureCameraRig() {
   return state.cameraRig;
 }
 
-/** Snap eye to desired — used while LMB/RMB drag (IKEA has no lag behind pointer). */
+/** Snap eye to desired — used while LMB/RMB drag (Clodis has no lag behind pointer). */
 function snapCameraRigToDesired() {
   const rig = state.cameraRig;
   const cam = state.camera;
@@ -216,7 +216,7 @@ function applyOrbitSphericalDelta(dTheta, dPhi) {
   _orbitSpherical.phi += dPhi;
   const radius = Math.max(1e-6, _orbitSpherical.radius || _orbitOffset.length());
   _orbitSpherical.radius = radius;
-  _orbitSpherical.phi = clampOrbitPhiIkea(_orbitSpherical.phi, radius, rig.targetDesired.y);
+  _orbitSpherical.phi = clampOrbitPhiClodis(_orbitSpherical.phi, radius, rig.targetDesired.y);
   _orbitOffset.setFromSpherical(_orbitSpherical);
   rig.positionDesired.copy(rig.targetDesired).add(_orbitOffset);
 }
@@ -233,7 +233,7 @@ export function updateCameraRigFrame(dt) {
 
   // Плоские 2D-виды: без орбиты/lerp, только ortho + pan/zoom.
   if (isLockedOrthoView()) {
-    cancelIkeaEmptyCameraIntro();
+    cancelClodisEmptyCameraIntro();
     if (!cam.isOrthographicCamera) {
       cam = ensureOrthoCamera();
       const m = getSceneViewPreset();
@@ -266,9 +266,9 @@ export function updateCameraRigFrame(dt) {
   }
 
   if (state.isRotating) {
-    cancelIkeaEmptyCameraIntro();
+    cancelClodisEmptyCameraIntro();
     if (_orbitPending.dx !== 0 || _orbitPending.dy !== 0) {
-      const radPerPx = getIkeaOrbitRadPerPx();
+      const radPerPx = getClodisOrbitRadPerPx();
       applyOrbitSphericalDelta(-_orbitPending.dx * radPerPx, _orbitPending.dy * radPerPx);
       _orbitPending.dx = 0;
       _orbitPending.dy = 0;
@@ -278,7 +278,7 @@ export function updateCameraRigFrame(dt) {
   }
 
   if (state.isPanning) {
-    cancelIkeaEmptyCameraIntro();
+    cancelClodisEmptyCameraIntro();
     if (_orbitPending.panDx !== 0 || _orbitPending.panDy !== 0) {
       const distance = cam.position.distanceTo(rig.targetDesired);
       const speed = 0.02 * (distance / 5);
@@ -299,18 +299,18 @@ export function updateCameraRigFrame(dt) {
     return;
   }
 
-  // Intro: дальше → ближе (IKEA empty). Cap dt — иначе 1-й кадр после load α=1.
+  // Intro: дальше → ближе (Clodis empty). Cap dt — иначе 1-й кадр после load α=1.
   if (rig.introActive) {
-    const dtIntro = Math.min(Math.max(0.001, dt), IKEA_INTRO_DT_CAP);
-    const a = Math.min(1, dtIntro * IKEA_INTRO_LERP_SPEED);
+    const dtIntro = Math.min(Math.max(0.001, dt), Clodis_INTRO_DT_CAP);
+    const a = Math.min(1, dtIntro * Clodis_INTRO_LERP_SPEED);
     cam.position.lerp(rig.positionDesired, a);
     rig.target.lerp(rig.targetDesired, a);
     cam.lookAt(rig.target);
     syncCameraNearClip(cam.position.distanceTo(rig.target));
     const distLeft = cam.position.distanceTo(rig.positionDesired);
-    if (distLeft <= IKEA_INTRO_EPS_MM) {
+    if (distLeft <= Clodis_INTRO_EPS_MM) {
       snapCameraRigToDesired();
-      cancelIkeaEmptyCameraIntro();
+      cancelClodisEmptyCameraIntro();
     }
     return;
   }
@@ -323,7 +323,7 @@ export function updateCameraRigFrame(dt) {
   syncCameraNearClip(cam.position.distanceTo(rig.target));
 }
 
-export function cancelIkeaEmptyCameraIntro() {
+export function cancelClodisEmptyCameraIntro() {
   const rig = state.cameraRig;
   if (rig) rig.introActive = false;
 }
@@ -608,7 +608,7 @@ function planHalfExtents(room) {
 }
 
 /**
- * Ортографический план 2D: стены без перспективного «раструба» (как кантик у IKEA).
+ * Ортографический план 2D: стены без перспективного «раструба» (как кантик у Clodis).
  * PerspectiveCamera сохраняем и возвращаем при выходе в 3D / закрытии редактора.
  */
 function enterRoomEditPlanOrtho(room) {
@@ -664,7 +664,7 @@ function onMouseWheel(event) {
   event.preventDefault();
   if (!state.camera) return;
   markUserCameraTouched();
-  cancelIkeaEmptyCameraIntro();
+  cancelClodisEmptyCameraIntro();
   const rig = ensureCameraRig();
 
   const zoomFactor = Math.exp(event.deltaY * rig.zoomExpFactor);
@@ -782,7 +782,7 @@ function onMouseMove(event) {
     const dy = event.clientY - state.previousMousePosition.y;
     state.previousMousePosition = { x: event.clientX, y: event.clientY };
     if (dx !== 0 || dy !== 0) {
-      const radPerPx = getIkeaOrbitRadPerPx();
+      const radPerPx = getClodisOrbitRadPerPx();
       applyOrbitSphericalDelta(-dx * radPerPx, dy * radPerPx);
       snapCameraRigToDesired();
     }
@@ -821,7 +821,7 @@ function flushOrbitPending() {
   const cam = state.camera;
   if (!cam || !rig) return;
   if (_orbitPending.dx !== 0 || _orbitPending.dy !== 0) {
-    const radPerPx = getIkeaOrbitRadPerPx();
+    const radPerPx = getClodisOrbitRadPerPx();
     applyOrbitSphericalDelta(-_orbitPending.dx * radPerPx, _orbitPending.dy * radPerPx);
     _orbitPending.dx = 0;
     _orbitPending.dy = 0;
@@ -1026,7 +1026,7 @@ export function setTopViewCamera() {
   const rig = ensureCameraRig();
 
   setCeilingVisible(false);
-  cancelIkeaEmptyCameraIntro();
+  cancelClodisEmptyCameraIntro();
 
   // Орто-план: без перспективного наклона стен
   const cam = ensureOrthoCamera();
@@ -1047,8 +1047,8 @@ export function setTopViewCamera() {
   setOrbitControlsEnabled(false);
   snapCameraRigToDesired();
   try {
-    if (typeof window !== 'undefined' && typeof window.__cldResetIkeaHdrAccum === 'function') {
-      window.__cldResetIkeaHdrAccum('scene-view-top');
+    if (typeof window !== 'undefined' && typeof window.__cldResetClodisHdrAccum === 'function') {
+      window.__cldResetClodisHdrAccum('scene-view-top');
     }
   } catch (_) {}
 
@@ -1074,7 +1074,7 @@ export function setSceneViewPreset(mode) {
   // Явный пресет вида — снова можно автокадрить до следующего ручного движения.
   clearUserCameraTouched();
   if (typeof window !== 'undefined') window.__cldSceneViewPreset = m;
-  cancelIkeaEmptyCameraIntro();
+  cancelClodisEmptyCameraIntro();
   const rig = ensureCameraRig();
 
   if (m === '3d') {
@@ -1082,7 +1082,7 @@ export function setSceneViewPreset(mode) {
     if (typeof window !== 'undefined') window.__cldSceneViewPreset = '3d';
     exitRoomEditPlanOrtho();
     setOrbitControlsEnabled(true);
-    applyIkeaEmptyRoomCamera(room, state.camera, { intro: false });
+    applyClodisEmptyRoomCamera(room, state.camera, { intro: false });
     try {
       updateRoomDimensionLabels();
     } catch (_) {}
@@ -1158,8 +1158,8 @@ export function setSceneViewPreset(mode) {
   setOrbitControlsEnabled(false);
   snapCameraRigToDesired();
   try {
-    if (typeof window !== 'undefined' && typeof window.__cldResetIkeaHdrAccum === 'function') {
-      window.__cldResetIkeaHdrAccum('scene-view-' + m);
+    if (typeof window !== 'undefined' && typeof window.__cldResetClodisHdrAccum === 'function') {
+      window.__cldResetClodisHdrAccum('scene-view-' + m);
     }
   } catch (_) {}
   try {
@@ -1196,7 +1196,7 @@ export function syncSceneViewOrthoFrustum() {
 }
 
 /**
- * Плотный кадр на шкаф (как product close-up IKEA): заполняет кадр bbox мебели.
+ * Плотный кадр на шкаф (как product close-up Clodis): заполняет кадр bbox мебели.
  * Азимут сохраняем от текущего взгляда, дистанцию — по FOV + padding.
  */
 export function frameCameraToFurnitureClose(options = {}) {
@@ -1258,24 +1258,24 @@ export function frameCameraToFurnitureClose(options = {}) {
 }
 
 /**
- * Live IKEA PAX empty camera 2026-09-02 (us/en).
+ * Live Clodis PAX empty camera 2026-09-02 (us/en).
  * Wrapper position was (0,0,0); pose from view matrix (column-major):
  *   cam (0, 1, 5.3) m, look в€’Z, up +Y, no pitch/yaw.
- * IKEA room dump 2026-08-28: back в‰€ z=0, opening в‰€ z=4.07 m.
+ * Clodis room dump 2026-08-28: back в‰€ z=0, opening в‰€ z=4.07 m.
  * Our room: center origin, back z=в€’depth/2, open +Z.
  */
-const IKEA_EMPTY_CAM_Y_MM = 1000;
-const IKEA_EMPTY_CAM_FROM_BACK_MM = 5300;
+const Clodis_EMPTY_CAM_Y_MM = 1000;
+const Clodis_EMPTY_CAM_FROM_BACK_MM = 5300;
 /**
  * Intro (live dump 2026-09-18 lt/ru): OrbitPlannerCamera rest _target_offset=8,
  * mid/start-like _offsetв‰€14.8 в†’ pull 14.8/8=1.85. Spring update из Console не крутится
  * (updateTicks=0) — длительность ≈1.5–2 с на глаз, не raw 4Г—10=40 (то схлопывало за 1 кадр).
  */
-const IKEA_INTRO_START_PULL = 1.85;
+const Clodis_INTRO_START_PULL = 1.85;
 /** ~3–3.5 с до финала (было 2.4 — «слишком быстро»). */
-const IKEA_INTRO_LERP_SPEED = 1.35;
-const IKEA_INTRO_DT_CAP = 1 / 30;
-const IKEA_INTRO_EPS_MM = 12;
+const Clodis_INTRO_LERP_SPEED = 1.35;
+const Clodis_INTRO_DT_CAP = 1 / 30;
+const Clodis_INTRO_EPS_MM = 12;
 
 function __cldUnionSectionWorldBox(sectionData, outBox) {
   const box = outBox || new THREE.Box3();
@@ -1461,11 +1461,11 @@ export function frameCameraToSection(sectionData, options = {}) {
 }
 
 /**
- * Frame empty room like live IKEA PAX (dump view matrix, not UV fit).
+ * Frame empty room like live Clodis PAX (dump view matrix, not UV fit).
  * Call after room.group is centered at origin.
  * @param {{ intro?: boolean }} [opts] intro=true — старт дальше, lerp к финалу (открытие планировщика).
  */
-export function applyIkeaEmptyRoomCamera(room = state.room, camera = state.camera, opts = {}) {
+export function applyClodisEmptyRoomCamera(room = state.room, camera = state.camera, opts = {}) {
   // Не сбивать плоский 2D-пресет сцены (кнопки Сверху/Прямо/Сбоку).
   // Room-edit и явный force3d / setSceneViewPreset('3d') — можно.
   const preset = getSceneViewPreset();
@@ -1487,9 +1487,9 @@ export function applyIkeaEmptyRoomCamera(room = state.room, camera = state.camer
   const wantIntro = opts.intro !== false;
   const d = Number(room.depth) || 4000;
   const backZ = -d * 0.5;
-  const camZ = backZ + IKEA_EMPTY_CAM_FROM_BACK_MM;
-  const target = new THREE.Vector3(0, IKEA_EMPTY_CAM_Y_MM, 0);
-  const finalEye = new THREE.Vector3(0, IKEA_EMPTY_CAM_Y_MM, camZ);
+  const camZ = backZ + Clodis_EMPTY_CAM_FROM_BACK_MM;
+  const target = new THREE.Vector3(0, Clodis_EMPTY_CAM_Y_MM, 0);
+  const finalEye = new THREE.Vector3(0, Clodis_EMPTY_CAM_Y_MM, camZ);
   camera.up.set(0, 1, 0);
   camera.updateProjectionMatrix();
 
@@ -1501,7 +1501,7 @@ export function applyIkeaEmptyRoomCamera(room = state.room, camera = state.camer
 
   if (wantIntro) {
     const startEye = finalEye.clone();
-    startEye.z = target.z + (finalEye.z - target.z) * IKEA_INTRO_START_PULL;
+    startEye.z = target.z + (finalEye.z - target.z) * Clodis_INTRO_START_PULL;
     camera.position.copy(startEye);
     rig.target.copy(target);
     camera.lookAt(target);
@@ -1521,13 +1521,13 @@ export function applyIkeaEmptyRoomCamera(room = state.room, camera = state.camer
     pos: camera.position.toArray().map((n) => Math.round(n)),
     target: target.toArray().map((n) => Math.round(n)),
     finalPos: finalEye.toArray().map((n) => Math.round(n)),
-    distToBackMm: Math.round(IKEA_EMPTY_CAM_FROM_BACK_MM),
+    distToBackMm: Math.round(Clodis_EMPTY_CAM_FROM_BACK_MM),
     intro: !!rig.introActive,
     elevDeg: 0,
     fov: camera.fov,
     dump: 'view (0,1,5.3)m + intro pull 1.85 (offset 14.8в†’8)',
   };
-  if (typeof window !== 'undefined') window.__cldIkeaEmptyCamera = info;
+  if (typeof window !== 'undefined') window.__cldClodisEmptyCamera = info;
   return { ok: true, ...info };
 }
 
@@ -1536,7 +1536,7 @@ if (typeof window !== 'undefined') {
   window.__cldFrameCameraToFurnitureClose = frameCameraToFurnitureClose;
   window.__cldFrameCameraForLArmFocus = frameCameraForLArmFocus;
   window.__cldFrameCameraToSection = frameCameraToSection;
-  window.__cldApplyIkeaEmptyRoomCamera = applyIkeaEmptyRoomCamera;
+  window.__cldApplyClodisEmptyRoomCamera = applyClodisEmptyRoomCamera;
   window.__cldCameraNearAudit = getCameraNearClipAudit;
   window.__cldSyncRoomEditPlanFrustum = syncRoomEditPlanFrustum;
   window.__cldExitRoomEditPlanOrtho = exitRoomEditPlanOrtho;

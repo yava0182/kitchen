@@ -30,11 +30,11 @@ import {
 } from './furniture-ghost.js?v=20261115-upperGLeft27';
 import { updateMousePosition } from '../events/mouse-handler.js';
 import { hideFurniturePerimeterMarker, showFurniturePerimeterMarker, showSectionPerimeterMarker } from '../ui/markers.js';
-import { applyRoomCabinetStudioLook, syncAllRoomCabinetStudio, syncAllSectionTrimStudio, applySectionTrimStudioLookForSectionId, refreshCabinetStudioAfterDecor, refreshCabinetEdgeIkeaV0, scheduleIkeaRoomLightSync } from './room-cabinet-studio.js?v=20261117-studioRestore1';
+import { applyRoomCabinetStudioLook, syncAllRoomCabinetStudio, syncAllSectionTrimStudio, applySectionTrimStudioLookForSectionId, refreshCabinetStudioAfterDecor, refreshCabinetEdgeClodisV0, scheduleClodisRoomLightSync } from './room-cabinet-studio.js?v=20261117-studioRestore1';
 import {
-  applyIkeaV0MeshDecorFromStep5ToMesh,
-  copyIkeaV0VisualFromCoreToEdge,
-} from './ikea-room-light-v0.js?v=20261110-lightWipe1';
+  applyClodisV0MeshDecorFromStep5ToMesh,
+  copyClodisV0VisualFromCoreToEdge,
+} from './clodis-room-light-v0.js?v=20261110-lightWipe1';
 import {
   findSectionAtPosition,
   snapToZoneDoubleModule,
@@ -389,7 +389,7 @@ function __disposeMaterialMaps(material) {
   }
 }
 
-/** IKEA_PORT Phong-proxy читает этот флаг — иначе dump whiteCorpus затирает цвет колеса. */
+/** CLODIS_BEAUTY Phong-proxy читает этот флаг — иначе dump whiteCorpus затирает цвет колеса. */
 function __markStep5DecorApplied(material, hasMap = false) {
   if (!material) return;
   try {
@@ -3607,7 +3607,7 @@ export function rebuildFurnitureGroupForSectionResize(group, sectionData, target
     refreshCabinetStudioAfterDecor(group, { syncLight: false });
     // Ghost prebuild: не дергать Soft на каждый resize призрака.
     if (opts.syncLight !== false) {
-      scheduleIkeaRoomLightSync();
+      scheduleClodisRoomLightSync();
     }
   } catch (_) {}
   try {
@@ -3621,7 +3621,7 @@ export function rebuildFurnitureGroupForSectionResize(group, sectionData, target
     }
   } catch (_) {}
   try {
-    window.__cldInvalidateIkeaCamUniformMats?.();
+    window.__cldInvalidateClodisCamUniformMats?.();
   } catch (_) {}
 
   if (typeof window !== 'undefined' && window.__CLD_DEBUG_PLACE === true) {
@@ -6173,7 +6173,7 @@ async function __recalcRoomTotalPriceAndUpdateUi() {
   } catch (_) {}
 }
 
-/** PlanPlace get_specs-стиль: type:model с show_in_spec / опоры > цена cabinet_model. */
+/** Clodis get_specs-стиль: type:model с show_in_spec / опоры > цена cabinet_model. */
 function __sumFurnitureCabinetModelPrices(group, libMap) {
   const rows = [];
   let rub = 0;
@@ -7312,7 +7312,7 @@ function __sameKitchenWallBand(groupA, groupB) {
   return true;
 }
 
-/** IKEA-mode: ???? ?? ????? ? ??????? ???????; bbox ?? ??????? ?? ???????. */
+/** Clodis-mode: ???? ?? ????? ? ??????? ???????; bbox ?? ??????? ?? ???????. */
 function __applyKitchenFreeDragAlongWall(group, wallName, hitWorldU) {
   const startPos = state.dragStartFurniturePos;
   const drag = state.draggedFurniture;
@@ -7334,7 +7334,7 @@ function __applyKitchenFreeDragAlongWall(group, wallName, hitWorldU) {
   group.position.copy(next);
   group.updateMatrixWorld(true);
 
-  // ?? ????????? ?? ??????? (??? IKEA): ??????? ?????, ???? AABB ?????.
+  // ?? ????????? ?? ??????? (??? Clodis): ??????? ?????, ???? AABB ?????.
   try {
     const room = state.room;
     if (room?.group && Number(room.width) > 0 && Number(room.depth) > 0) {
@@ -7620,7 +7620,7 @@ export function dragFurnitureAlongWall(event) {
       finalZ + roomWorldPos.z
     );
 
-    // Zone snapping ? ?????? ???? UI ????? ??????? (????? IKEA: ?? ????? ?????).
+    // Zone snapping ? ?????? ???? UI ????? ??????? (????? Clodis: ?? ????? ?????).
     if (!__kitchenFreeAlongWallDrag(group)) {
       const sectionAtPosition = findSectionAtPosition(worldPos);
       if (sectionAtPosition && sectionAtPosition.division) {
@@ -7897,7 +7897,7 @@ export function tryBeginFurnitureDragFromCanvas(event) {
   state.selectedFurniture = { group: root };
   clearAllFurnitureHighlights();
   setFurnitureHighlight(root, true);
-  // Live-drag: ?????? ? ???????; IKEA free ? ??? ?????? ????????????.
+  // Live-drag: ?????? ? ???????; Clodis free ? ??? ?????? ????????????.
   if (__furnitureDragUsesSectionAlongWall(root)) {
     if (__kitchenFreeAlongWallDrag(root)) {
       __setLiveDragSourceOpacity(root, 1);
@@ -8592,7 +8592,7 @@ export function finishFurnitureDragFromCanvas(event) {
         : groupA.position.z;
 
   let skipDragLogic = false;
-  // IKEA-mode: ????? ???? ???????? ? ?? cancel ? ?? snap ? ??????.
+  // Clodis-mode: ????? ???? ???????? ? ?? cancel ? ?? snap ? ??????.
   if (__kitchenFreeAlongWallDrag(groupA)) {
     if (typeof startZi === 'number') groupA.userData.zoneIndex = startZi;
     delete groupA.userData._dragHoverZoneIndex;
@@ -9006,7 +9006,7 @@ export function finishFurnitureDragFromCanvas(event) {
       ms: Math.round(performance.now() - t0),
     });
   } else if (needUpdate && !didFreeAlongWall) {
-    // IKEA free-drag: ?? updateFurnitureInSection ? ????? fit ? ?????? ? ???????? ï¿½???????ï¿½.
+    // Clodis free-drag: ?? updateFurnitureInSection ? ????? fit ? ?????? ? ???????? ï¿½???????ï¿½.
     for (const sec of sectionsToRefresh) {
       try {
         syncSingleSwingNeighborsAfterPlace(sec);
@@ -9034,7 +9034,7 @@ export function finishFurnitureDragFromCanvas(event) {
 
   // Light layout only fits furniture in zones. SideCap/TopCap/AutoTop/planks are
   // world-space ? without rebuild they stay at the pre-drag pose.
-  // Free IKEA-drag: ?? ???????????? ??? ? ????? ????????/????? ï¿½??????????ï¿½.
+  // Free Clodis-drag: ?? ???????????? ??? ? ????? ????????/????? ï¿½??????????ï¿½.
   try {
     const wallForTx =
       sectionSwap?.wallName || groupA.userData?.wallName || state.dragWall || null;
@@ -9368,7 +9368,7 @@ export async function placeEndCabinetFurniture(sectionData, side, furnitureDataO
     });
     applyStep5DecorToFurnitureGroupImmediate(group);
     refreshCabinetStudioAfterDecor(group, { syncLight: false });
-    scheduleIkeaRoomLightSync();
+    scheduleClodisRoomLightSync();
   } catch (_) {}
 
   state.scene.add(group);
@@ -11244,6 +11244,10 @@ function __applyStep5OutsideDecorToMesh(obj, effectiveOutside, ctx) {
   const { textureLoader, decorRoot, getRootBboxForUv, isFacadeEdgeStrip } = ctx;
   const isTrim = __isSectionTrimPlankUserData(ud);
   const edgeStrip = typeof isFacadeEdgeStrip === 'function' && isFacadeEdgeStrip(obj);
+  // g2/g3 «Деталь» приставки (угол): вне bbox корпуса — root-space UV фасада даёт белый сэмпл.
+  // Как планки обклада: собственные UV детали (= админ CabinetWall).
+  const isFacadeMaterialGroupBoard = ud.cldFacadeMaterialGroup === true;
+  const useMeshLocalUv = isTrim === true || isFacadeMaterialGroupBoard;
 
   const outMid = effectiveOutside.material_id ?? effectiveOutside.materialId;
   if (outMid != null && outMid !== '') {
@@ -11270,15 +11274,15 @@ function __applyStep5OutsideDecorToMesh(obj, effectiveOutside, ctx) {
       /^(SideOverlay|SidePlank)/.test(String(obj.name || '')));
 
   const mats = Array.isArray(mat) ? mat : [mat];
-  const ikeaBound = mats.some((m) => m?.userData?.__cldIkeaV0);
+  const clodisBound = mats.some((m) => m?.userData?.__cldBeautyV0);
 
-  // Обклад секции (планки/накладки) лежит вне bbox шкафа — root-space UV фасада
-  // даёт белый/чёрный сэмпл. Текстуру «Снаружил к»адём на собственные UV бокса.
-  const useMeshLocalUvForTrim = isTrim === true;
+  // Обклад секции и g2/g3 уголок приставки лежат вне bbox шкафа — root-space UV
+  // фасада даёт белый/чёрный сэмпл. Текстуру «Снаружи» кладём на UV самой детали.
+  const useMeshLocalUvForTrim = useMeshLocalUv;
 
-  if (ikeaBound) {
+  if (clodisBound) {
     if (isVerticalSectionTrim && !outsideTex) {
-      applyIkeaV0MeshDecorFromStep5ToMesh(obj, {
+      applyClodisV0MeshDecorFromStep5ToMesh(obj, {
         colorHex: outsideHex || outsidePreview || '#ffffff',
         roughness: rough,
         metalness: 0,
@@ -11286,33 +11290,34 @@ function __applyStep5OutsideDecorToMesh(obj, effectiveOutside, ctx) {
       return true;
     }
     if (!outsideTex && outsideHex) {
-      applyIkeaV0MeshDecorFromStep5ToMesh(obj, {
+      applyClodisV0MeshDecorFromStep5ToMesh(obj, {
         colorHex: outsideHex,
         roughness: rough,
         metalness: 0,
       });
     } else if (outsideTex) {
       if (outsidePreview || outsideHex) {
-        applyIkeaV0MeshDecorFromStep5ToMesh(obj, {
+        applyClodisV0MeshDecorFromStep5ToMesh(obj, {
           colorHex: outsidePreview || outsideHex,
           roughness: rough,
           metalness: 0,
         });
       }
       if (!edgeStrip && decorRoot && !useMeshLocalUvForTrim) {
-        if (isTrim) delete obj.userData.__cldRootSpaceUvStep5Rev;
+        if (isTrim || isFacadeMaterialGroupBoard) delete obj.userData.__cldRootSpaceUvStep5Rev;
         __ensureRootSpaceTextureUvForMesh(obj, decorRoot, getRootBboxForUv(decorRoot));
       }
+      if (useMeshLocalUvForTrim) delete obj.userData.__cldRootSpaceUvStep5Rev;
       __loadDecorTexture(
         outsideTex,
         (tex) => {
           const localTex = __prepareDecorTextureClone(tex, {
             edgeStrip,
             obj,
-            // Планки/накладки — repeat по самой детали, не UV шкафа.
+            // Планки/накладки/g2-g3 приставка — repeat по самой детали, не UV шкафа.
             forceMeshUv: useMeshLocalUvForTrim,
           });
-          applyIkeaV0MeshDecorFromStep5ToMesh(obj, {
+          applyClodisV0MeshDecorFromStep5ToMesh(obj, {
             colorHex: '#ffffff',
             map: localTex,
             roughness: rough,
@@ -11320,7 +11325,7 @@ function __applyStep5OutsideDecorToMesh(obj, effectiveOutside, ctx) {
           });
         },
         () => {
-          applyIkeaV0MeshDecorFromStep5ToMesh(obj, {
+          applyClodisV0MeshDecorFromStep5ToMesh(obj, {
             colorHex: outsideHex || outsidePreview || '#ffffff',
             roughness: rough,
             metalness: 0,
@@ -11389,9 +11394,10 @@ function __applyStep5OutsideDecorToMesh(obj, effectiveOutside, ctx) {
 
   if (outsideTex) {
     if (!edgeStrip && decorRoot && !useMeshLocalUvForTrim) {
-      if (isTrim) delete obj.userData.__cldRootSpaceUvStep5Rev;
+      if (isTrim || isFacadeMaterialGroupBoard) delete obj.userData.__cldRootSpaceUvStep5Rev;
       __ensureRootSpaceTextureUvForMesh(obj, decorRoot, getRootBboxForUv(decorRoot));
     }
+    if (useMeshLocalUvForTrim) delete obj.userData.__cldRootSpaceUvStep5Rev;
     __loadDecorTexture(
       outsideTex,
       (tex) => {
@@ -11521,9 +11527,9 @@ function copyCoreVisualMaterialToEdge(edgeMesh, coreMesh) {
   if (!edgeMesh?.isMesh || !coreMesh?.isMesh || !coreMesh.material) return false;
   const src = Array.isArray(coreMesh.material) ? coreMesh.material[0] : coreMesh.material;
   if (!src) return false;
-  if (src.userData?.__cldIkeaV0) {
+  if (src.userData?.__cldBeautyV0) {
     const kind = isSectionTrimFacadeMesh(coreMesh) ? 'trim' : 'corpus';
-    return copyIkeaV0VisualFromCoreToEdge(edgeMesh, coreMesh, kind);
+    return copyClodisV0VisualFromCoreToEdge(edgeMesh, coreMesh, kind);
   }
   let em = edgeMesh.material;
   if (!em || em === src) {
@@ -11567,11 +11573,11 @@ function syncCorpusEdgeMaterialsFromCoreMeshes(scene) {
   return n;
 }
 
-/** IKEA: сначала BetraktaPBR bind, потом uniforms декора — не наоборот.
+/** Clodis: сначала BetraktaPBR bind, потом uniforms декора — не наоборот.
  * Как в 1.66: корень-секция (isCustomSection) не особый случай —
  * нужен syncAllSectionTrimStudio, иначе планки/накладки остаются без bind и белеют.
  */
-function __ensureIkeaV0BeforeStep5Decor(limitRoot) {
+function __ensureClodisV0BeforeStep5Decor(limitRoot) {
   try {
     if (limitRoot?.userData?.isFurniture) {
       applyRoomCabinetStudioLook(limitRoot);
@@ -11586,7 +11592,7 @@ function __ensureIkeaV0BeforeStep5Decor(limitRoot) {
       syncAllSectionTrimStudio(state.scene);
     }
   } catch (e) {
-    console.warn('[STEP5] ikea v0 pre-bind:', e);
+    console.warn('[STEP5] clodis v0 pre-bind:', e);
   }
 }
 
@@ -11597,25 +11603,25 @@ function auditStep5Decor(root) {
       : { outside: null, inside: null };
   const targetRoot = root || state.furniture?.group || state.scene;
   if (!targetRoot) return { ok: false, reason: 'no root' };
-  let facadeIkea = 0;
+  let facadeClodis = 0;
   let facadeStd = 0;
-  let bodyIkea = 0;
+  let bodyClodis = 0;
   let bodyStd = 0;
   const samples = [];
   targetRoot.traverse((o) => {
     if (!o.isMesh) return;
     const ud = o.userData || {};
     const m = Array.isArray(o.material) ? o.material[0] : o.material;
-    const ikea = !!m?.userData?.__cldIkeaV0;
-    if (ud.isFacade) ikea ? (facadeIkea += 1) : (facadeStd += 1);
-    if (ud.isBody) ikea ? (bodyIkea += 1) : (bodyStd += 1);
+    const clodis = !!m?.userData?.__cldBeautyV0;
+    if (ud.isFacade) clodis ? (facadeClodis += 1) : (facadeStd += 1);
+    if (ud.isBody) clodis ? (bodyClodis += 1) : (bodyStd += 1);
     if ((ud.isFacade || ud.isBody) && samples.length < 8) {
       const d = m?.uniforms?.diffuse?.value;
       samples.push({
         name: o.name,
         role: ud.isFacade ? 'facade' : 'body',
-        ikeaV0: ikea,
-        step5Decor: !!m?.userData?.__cldIkeaV0Step5Decor,
+        clodisV0: clodis,
+        step5Decor: !!m?.userData?.__cldBeautyV0Step5Decor,
         diffuseLinear: d ? [+d.x.toFixed(3), +d.y.toFixed(3), +d.z.toFixed(3)] : null,
         hasMap: !!(m?.uniforms?.hasMap?.value > 0.5),
       });
@@ -11624,9 +11630,9 @@ function auditStep5Decor(root) {
   return {
     ok: facadeStd === 0 && bodyStd === 0,
     selection,
-    counts: { facadeIkea, facadeStd, bodyIkea, bodyStd },
+    counts: { facadeClodis, facadeStd, bodyClodis, bodyStd },
     samples,
-    pipeline: 'studio bind > step5 uniforms (IKEA); re-bind не сбрасывает diffuse',
+    pipeline: 'studio bind > step5 uniforms (Clodis); re-bind не сбрасывает diffuse',
   };
 }
 
@@ -11686,7 +11692,7 @@ function refreshFurnitureDecorsImmediate(options = {}) {
     }
   } catch (_) {}
 
-  __ensureIkeaV0BeforeStep5Decor(limitRoot);
+  __ensureClodisV0BeforeStep5Decor(limitRoot);
 
   const textureLoader = __getDecorTextureLoader();
   let facadeCount = 0;
@@ -11844,7 +11850,7 @@ function refreshFurnitureDecorsImmediate(options = {}) {
           ud.step5DecorChannel === 'outside' || ud.cldFacadeMaterialGroup === true;
         if (isFacadeCh) {
           const item = ud.cldBuildItem || obj.parent?.userData?.cldBuildItem || null;
-          const tex = String(
+          let tex = String(
             item?.material_icon ||
               item?.materialIcon ||
               item?.spec?.material?.texture ||
@@ -11852,6 +11858,17 @@ function refreshFurnitureDecorsImmediate(options = {}) {
               ''
           ).trim();
           const mid = ud.catalogMaterialId ?? item?.material_id ?? item?.spec?.material?.id;
+          // catalog_45 g2/g3: в JSON часто только material.id — текстуру берём из lib (как админ).
+          if (!tex && mid != null && typeof window !== 'undefined') {
+            const matKey = String(
+              ud.catalogMaterialKey || item?.material_key || item?.spec?.material?.key || 'material_2'
+            ).trim() || 'material_2';
+            const list = window.__cldMaterialsLib?.itemsByKey?.[matKey];
+            const found = Array.isArray(list)
+              ? list.find((x) => String(x?.id) === String(mid))
+              : null;
+            tex = String(found?.texture || found?.texture_url || found?.image || found?.icon || '').trim();
+          }
           if (tex || mid != null) {
             const fromCard = {
               id: mid != null ? `m-${mid}` : 'catalog-explicit',
@@ -11940,10 +11957,10 @@ function refreshFurnitureDecorsImmediate(options = {}) {
       }
       const mat = obj.material;
       const mats = Array.isArray(mat) ? mat : [mat];
-      const ikeaInside = mats.some((m) => m?.userData?.__cldIkeaV0);
-      if (ikeaInside) {
+      const clodisInside = mats.some((m) => m?.userData?.__cldBeautyV0);
+      if (clodisInside) {
         if (!insideTex && insideHex) {
-          applyIkeaV0MeshDecorFromStep5ToMesh(obj, {
+          applyClodisV0MeshDecorFromStep5ToMesh(obj, {
             colorHex: insideHex,
             roughness: 0.35,
             metalness: 0,
@@ -11951,7 +11968,7 @@ function refreshFurnitureDecorsImmediate(options = {}) {
         } else if (insideTex) {
           const insidePreview = getStep5DecorPreviewColor(effectiveInside);
           if (insidePreview) {
-            applyIkeaV0MeshDecorFromStep5ToMesh(obj, {
+            applyClodisV0MeshDecorFromStep5ToMesh(obj, {
               previewHex: insidePreview,
               roughness: 0.35,
               metalness: 0,
@@ -11965,7 +11982,7 @@ function refreshFurnitureDecorsImmediate(options = {}) {
             insideTex,
             (tex) => {
               const localTex = __prepareDecorTextureClone(tex, { edgeStrip: false, obj });
-              applyIkeaV0MeshDecorFromStep5ToMesh(obj, {
+              applyClodisV0MeshDecorFromStep5ToMesh(obj, {
                 colorHex: '#ffffff',
                 map: localTex,
                 roughness: 0.35,
@@ -15609,7 +15626,7 @@ async function placePendingFurnitureAsync() {
     }
   }
   
-  // IKEA: bind shader > step5 uniforms до add (без белого MeshStandard); light sync — после add
+  // Clodis: bind shader > step5 uniforms до add (без белого MeshStandard); light sync — после add
   try {
     restoreStep5ModuleDecorFromStorage(state.furniture.group);
     const doorsOpenPreAdd =
@@ -15921,7 +15938,7 @@ async function placePendingFurnitureAsync() {
 
   // Soft/Spot — один debounce; студия уже bind до add.
   try {
-    scheduleIkeaRoomLightSync();
+    scheduleClodisRoomLightSync();
   } catch (_) {}
 
   // Price async (не блокирует появление).
@@ -16009,7 +16026,7 @@ async function placePendingFurnitureAsync() {
         try {
           refreshFurnitureDecorsImmediate({ root: placedGroup });
           refreshCabinetStudioAfterDecor(placedGroup, { syncLight: false });
-          scheduleIkeaRoomLightSync();
+          scheduleClodisRoomLightSync();
         } catch (_) {}
       })
       .catch(() => {});
