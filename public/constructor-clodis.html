@@ -73,6 +73,17 @@
         } catch (e) {}
       })();
     </script>
+    <!-- Same importmap as index.html — bare 'three' in constructor-clodis.js -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/node_modules/three/build/three.module.js",
+          "three/examples/jsm/": "/node_modules/three/examples/jsm/",
+          "n8ao": "/node_modules/n8ao/dist/N8AO.js",
+          "postprocessing": "/node_modules/postprocessing/build/index.js"
+        }
+      }
+    </script>
   </head>
   <body>
     <div class="layout">
@@ -114,12 +125,13 @@
     <script src="/js/utils/clodis-drill-registry.js?v=20260727-bm-library"></script>
     <script src="/js/hinge-layout-generator.js?v=20261010-gola-facade343"></script>
     <script src="/js/handle-runtime.js?v=20260621-preview-popline"></script>
-    <script src="/js/planplace-load-model.js?v=20261009-legs37"></script>
+    <script src="/js/clodis-load-model.js?v=20261009-legs37"></script>
     <script src="/js/clodis-cabinet-model-loader.js?v=20261011-gola-stretch1"></script>
     <script src="/js/joint-parity-dump.js?v=20261010-dump7"></script>
     <script src="/js/cld-drill-resolve.js?v=20260810-guides-revert"></script>
     <script src="/js/clodis-rod-companions.js?v=20260622-companion-icon-rot"></script>
     <script src="/js/handle-drawer-attach.js?v=20261013-no-own-object-drawer"></script>
-    <script type="module" src="/js/constructor/constructor-clodis.js?v=20261109-modsel1"></script>
+    <script src="/js/clodis/cld-build-node-transform.js?v=20261211-oneBuild2"></script>
+    <script type="module" src="/js/constructor/constructor-clodis.js?v=20261210-oneBuild1"></script>
   </body>
 </html>

@@ -8,7 +8,7 @@
     (function () {
       // Единственный bust комнаты. Меняет агент при правках JS комнаты — не руками в URL.
       // Раньше location.replace затирал любой ?v=… обратно на worktop3 > «вставил pp4 — всё равно worktop3».
-      var bust = '20261118-overlayL6';
+      var bust = '20261210-oneBuild1';
       var q = new URLSearchParams(location.search);
       if (q.get('v') !== bust) {
         q.set('v', bust);
@@ -2086,7 +2086,7 @@
             }
         }
 
-        /* Step 1 ? kitchen room shapes (IKEA-like) */
+        /* Step 1 ? kitchen room shapes (Clodis-like) */
         .kitchen-room-shapes {
             display: flex;
             flex-direction: column;
@@ -2149,7 +2149,7 @@
         .kitchen-room-shape-card .kitchen-room-shape-icon {
             display: block;
         }
-        /* ?: ? > ? ? ? (? IKEA). ?: fill ? ? PAX layout. */
+        /* ?: ? > ? ? ? (? Clodis). ?: fill ? ? PAX layout. */
         .kitchen-room-shape-card .kitchen-room-shape-icon__floor,
         .kitchen-room-shape-card .room-layout-scheme__room {
             fill: #ffffff;
@@ -2249,7 +2249,7 @@
             line-height: 1.3;
             color: #777;
         }
-        /* ? ? ? ? ? ? ? ? IKEA Choose room shape */
+        /* ? ? ? ? ? ? ? ? Clodis Choose room shape */
         .kitchen-room-shape-card .room-layout-selected-indicator {
             display: none;
             position: absolute;
@@ -4305,18 +4305,18 @@
       }
     </script>
     <!-- External file: Vite html-proxy for inline type=module returns text/html (MIME fail). -->
-    <script type="module" src="js/bootstrap-three.js?v=20261110-ikeaPort14"></script>
+    <script type="module" src="js/bootstrap-three.js?v=20261110-clodisBeauty14"></script>
     <script src="js/section-layout-roles-catalog.js?v=20261109-orbitsmooth1"></script>
     <script src="js/hinge-layout-generator.js?v=20261010-gola-facade343"></script>
     <script src="js/step5-edge-bindings.js?v=20260712-edge-same-decor"></script>
     <script src="js/handle-runtime.js?v=20261012-hide-handles1"></script>
     <script src="js/clodis-rod-companions.js?v=20260914-icon-line"></script>
     <script src="js/clodis-shelf-props.js?v=20260912-w5-pack"></script>
-    <script src="js/planplace-load-model.js?v=20261009-legs37"></script>
+    <script src="js/clodis-load-model.js?v=20261009-legs37"></script>
     <script src="js/clodis-cabinet-model-loader.js?v=20261115-upperGLeft27"></script>
     <script src="js/joint-parity-dump.js?v=20261010-dump7"></script>
     <script src="js/cld-drill-resolve.js?v=20260810-guides-revert"></script>
-    <script src="js/handle-drawer-attach.js?v=20260906-ikea-r3j95"></script>
+    <script src="js/handle-drawer-attach.js?v=20260906-clodis-r3j95"></script>
     <script>
       window.DEBUG_HINGE_SECTION_VOL = false;
       // ???? ?????: ?handleDbg=1
@@ -4386,9 +4386,10 @@
     <script type="module" src="js/bootstrap-interior-exports.js?v=20261012-gola-vis1"></script>
     <script src="js/utils/clodis-drill-registry.js?v=20260727-bm-library"></script>
     <script type="module" src="js/bootstrap-wall-shape.js?v=20261012-gola-vis1"></script>
-    <script src="js/ClodisBuilder-builderScale2.js?v=20261118-plinthInset16"></script>
-    <script src="js/Room.js?v=20261110-ikeaPort14"></script>
-    <script src="js/Furniture.js?v=20261025-vmu23"></script>
+    <script src="js/clodis/cld-build-node-transform.js?v=20261211-oneBuild2"></script>
+    <script src="js/ClodisBuilder-builderScale2.js?v=20261211-oneBuild2"></script>
+    <script src="js/Room.js?v=20261210-roomGlobal1"></script>
+    <script src="js/Furniture.js?v=20261210-roomGlobal1"></script>
     <script src="js/constructor-price-subline.js?v=20260907-module-focus"></script>
     <script>
         // Debug: ? ????? ????????? ?????????? ??????:

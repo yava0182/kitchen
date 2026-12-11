@@ -2422,7 +2422,7 @@ class ClodisBuilder {
         this._dbg(`  → Вызов buildWall для "${name}"`);
         result = this.buildWall(item, parentSection);
         break;
-      // Реф PlanPlace: type:cokol → планка; type:leg → опора (CabinetLegN).
+      // Реф Clodis: type:cokol → планка; type:leg → опора (CabinetLegN).
       // У нас: plinth≈cokol, leg≈model (cabinet_model) — без полного порта классов.
       case 'plinth':
       case 'cokol':
@@ -2567,13 +2567,13 @@ class ClodisBuilder {
     const fnEarly = String(specEarly.fn || '').toLowerCase().trim();
     const isSlideAnimator = fnEarly === 'slide' && !isHingeCatalogAnimator;
     if (inHingeModuleBuild || thinShell || isSlideAnimator) {
-      group.position.set(Number(pos.x) || 0, Number(pos.y) || 0, Number(pos.z) || 0);
-      const rot = item.rot || {};
-      if (rot.x) group.rotation.x = this.parseRotation(rot.x);
-      if (rot.y) group.rotation.y = this.parseRotation(rot.y);
-      if (rot.z) group.rotation.z = this.parseRotation(rot.z);
+      // BLB shell: pos + R(-deg), без conv на детей (дети в BLB).
+      this._applyAdminBlbPosNegRot(group, pos, item.rot || {});
     } else {
-      this.applyTransform(group, pos, pivot, item.rot || {});
+      // Полный admin-контракт до детей: offset хранится; на каждого child — late offset.
+      this._applyAdminCardNodeTransform(group, pos, size, item.pivot || {}, item.rot || {}, {
+        offsetChildren: false,
+      });
     }
 
     // Animator в room сейчас работает как контейнер.
@@ -2600,6 +2600,9 @@ class ClodisBuilder {
         });
         if (childObject) {
           group.add(childObject);
+          if (!(inHingeModuleBuild || thinShell || isSlideAnimator)) {
+            this._applyStoredBlbContentOffsetToChild(group, childObject);
+          }
         }
       });
     }
@@ -3084,7 +3087,7 @@ class ClodisBuilder {
     const isTop = opening === 'top' || opening === 'simple_top';
     const isBottom = opening === 'bottom' || opening === 'simple_bottom';
 
-    // Реф. main_core_v2_part21 animator_state.rotate + превью constructor-clodis:
+    // Реф. cabinet-core-ref animator_state.rotate + превью constructor-clodis:
     // ось и знак — из spec.props.direction (ly/ry/…), не из pivot.x фасада.
     const dirRaw = String(
       props.direction || (isTop ? 'lx' : isBottom ? 'rx' : 'ly')
@@ -4143,18 +4146,10 @@ class ClodisBuilder {
       //   → итог: смещение в 2× (визуально: plinth вниз, corpus вверх на полвысоты,
       //   призрак в 2 раза больше секции).
       //   Правильно: group.position = pos напрямую (back-left-bottom = pos в parent).
-      sectionGroup.position.set(
-        Number(pos.x) || 0,
-        Number(pos.y) || 0,
-        Number(pos.z) || 0,
-      );
-      const rot = item.rot || {};
-      if (rot.x) sectionGroup.rotation.x = this.parseRotation(rot.x);
-      if (rot.y) sectionGroup.rotation.y = this.parseRotation(rot.y);
-      if (rot.z) sectionGroup.rotation.z = this.parseRotation(rot.z);
+      // BLB + R(-deg); без conv — дети секции живут в BLB (как раньше без applyTransform).
+      this._applyAdminBlbPosNegRot(sectionGroup, pos, item.rot || {});
     } else {
-      // Корневая секция/контейнер НЕ должна сдвигаться applyTransform'ом.
-      // Иначе весь шкаф уезжает (root за комнатой) и role-подсекции "разъезжаются".
+      // Корневая секция/контейнер: origin (0,0,0); только R(-deg) если есть.
       sectionGroup.position.set(0, 0, 0);
       this._dbg(
         `📐 Корневая секция "${sectionName}": НЕ применяем transform (root container), позиция остается (0,0,0)`
@@ -4163,13 +4158,7 @@ class ClodisBuilder {
       this._dbg(
         `   Детали будут позиционироваться относительно начала координат секции (back-left-bottom = 0,0,0)`
       );
-
-      // Применяем только rotation, если есть
-      if (item.rot) {
-        if (item.rot.x) sectionGroup.rotation.x = this.parseRotation(item.rot.x);
-        if (item.rot.y) sectionGroup.rotation.y = this.parseRotation(item.rot.y);
-        if (item.rot.z) sectionGroup.rotation.z = this.parseRotation(item.rot.z);
-      }
+      this._applyAdminBlbPosNegRot(sectionGroup, { x: 0, y: 0, z: 0 }, item.rot || {});
     }
 
     this._invokeItemEvent(item, 'on_after_build', { parentSection, target: sectionGroup });
@@ -4849,7 +4838,7 @@ class ClodisBuilder {
     // ⭐ Конструктор экспортирует size как @section.width/height/depth для ВСЕХ стен.
     // Для вертикальной/горизонтальной/фасадной стены тонкое измерение = thickness (16мм),
     // а не size из JSON. Как в EmbeddedClodisBuilder (конструктор).
-    // Реф Форма стенки: l_shape / c_l_shape → видимый контур (как PlanPlace / Базис).
+    // Реф Форма стенки: l_shape / c_l_shape → видимый контур (как Clodis / Базис).
     const wallShapeType = String(item.spec?.type || item.shape || 'common').toLowerCase();
     const useWallShape =
       wallShapeType === 'l_shape' ||
@@ -4928,7 +4917,7 @@ class ClodisBuilder {
     } catch (_) {}
 
     // Базовый материал корпуса:
-    // по умолчанию делаем его чисто белым, как Ikea‑корпус.
+    // по умолчанию делаем его чисто белым, как Clodis‑корпус.
     let baseColor = 0xffffff;
 
     // Если в spec.material или в полях material_group/material_key задана группа/ключ — подбираем цвет:
@@ -5001,7 +4990,7 @@ class ClodisBuilder {
       baseColor = 0xffffff;
     }
 
-    // Столешка в комнате: IKEA Soft/Spot, без THREE.Light → MeshStandard = чёрная плита.
+    // Столешка в комнате: Clodis Soft/Spot, без THREE.Light → MeshStandard = чёрная плита.
     // Как в kitchen-run-overlays: MeshBasic + map из админки (tabletop / material_icon).
     const material = isCountertopBoard
       ? new THREE.MeshBasicMaterial({ color: baseColor })
@@ -5128,10 +5117,16 @@ class ClodisBuilder {
       wallGroup.userData.cldKitchenCountertop = true;
       wallGroup.userData.cldSkipStep5BodyDecor = true;
     }
+    // Цоколь: белый ЛДСП дефолт; выбор цвета цоколя — позже (не канал «внутри»).
+    if (isPlinthBoard) {
+      wallGroup.userData.isModulePlinthBoard = true;
+      wallGroup.userData.cldSkipStep5BodyDecor = true;
+      wallGroup.userData.itemType = itemTypeLower;
+    }
     if (isFacadeGroup && !templateMat) {
       wallGroup.userData.step5DecorChannel = 'outside';
       wallGroup.userData.cldFacadeMaterialGroup = true;
-    } else if (isBody && !templateMat && !isCountertopBoard) {
+    } else if (isBody && !templateMat && !isCountertopBoard && !isPlinthBoard) {
       wallGroup.userData.step5DecorChannel = 'inside';
     }
     wallGroup.userData.originalSize = { ...size };
@@ -5201,10 +5196,15 @@ class ClodisBuilder {
       coreMesh.userData.cldKitchenCountertop = true;
       coreMesh.userData.cldSkipStep5BodyDecor = true;
     }
+    if (isPlinthBoard) {
+      coreMesh.userData.isModulePlinthBoard = true;
+      coreMesh.userData.cldSkipStep5BodyDecor = true;
+      coreMesh.userData.itemType = itemTypeLower;
+    }
     if (isFacadeGroup && !templateMat) {
       coreMesh.userData.step5DecorChannel = 'outside';
       coreMesh.userData.cldFacadeMaterialGroup = true;
-    } else if (isBody && !templateMat && !isCountertopBoard) {
+    } else if (isBody && !templateMat && !isCountertopBoard && !isPlinthBoard) {
       coreMesh.userData.step5DecorChannel = 'inside';
     }
     if (Array.isArray(item.jointSchemes) && item.jointSchemes.length > 0) {
@@ -5421,18 +5421,10 @@ class ClodisBuilder {
       this._syncCorpusEdgeStripsToCoreMaterial(wallGroup, roomInside);
     }
 
-    // Apply transform to the whole wall group (в slide-аниматоре — BLB + conv_pivot на детях).
+    // Один build: wall|plinth|cokol|countertop|tabletop — только канон админа
+    // (CldBuildNodeTransform: T(pos)*R(−deg)*T(conv_pivot)). Не applyTransform «под комнату».
     const rawPivotObj = item.pivot && typeof item.pivot === 'object' ? item.pivot : { x: -1, y: -1, z: -1 };
-    wallGroup.userData._cldBlbPivotRaw = {
-      x: Number(rawPivotObj.x ?? -1),
-      y: Number(rawPivotObj.y ?? -1),
-      z: Number(rawPivotObj.z ?? -1),
-    };
-    if (this._isBlbDirectBuildContext(parentSection)) {
-      this._applyBlbGroupTransformWithContentPivot(wallGroup, pos, pivot, item.rot || {}, item.pivot || {});
-    } else {
-      this.applyTransform(wallGroup, pos, pivot, item.rot || {});
-    }
+    this._applyAdminWallNodeTransform(wallGroup, pos, geometrySizeForPivot, rawPivotObj, item.rot || {});
     this._dbg(`  📍 Transform applied for "${wallName}"`, {
       position: { x: wallGroup.position.x + 'мм', y: wallGroup.position.y + 'мм', z: wallGroup.position.z + 'мм' },
     });
@@ -5494,28 +5486,167 @@ class ClodisBuilder {
     );
   }
 
-  /** BLB на узле (pos), смещение геометрии −evaluatePivot на прямых детях — как buildFacade / applyTransform. */
-  _applyBlbGroupTransformWithContentPivot(group, pos, pivot, rot, rawPivotObj) {
+  /** Shared CldBuildNodeTransform API (или null). */
+  _cldBuildNodeTransformApi() {
+    if (typeof globalThis !== 'undefined' && globalThis.CldBuildNodeTransform) {
+      return globalThis.CldBuildNodeTransform;
+    }
+    if (typeof window !== 'undefined' && window.CldBuildNodeTransform) {
+      return window.CldBuildNodeTransform;
+    }
+    return null;
+  }
+
+  /**
+   * Канон админа для узла карточки (shared CldBuildNodeTransform).
+   * group/mesh: T(pos)*R(-deg)*T(conv_pivot). Не legacy applyTransform(+deg / pos-pivot).
+   * @param {object} [opts]
+   * @param {boolean} [opts.offsetChildren=true]
+   * @param {boolean} [opts.offsetBareMesh=true] Mesh without children: shift object by conv
+   * @param {object} [opts.scale]
+   */
+  _applyAdminCardNodeTransform(object, pos, sizeMm, rawPivotObj, rotObj, opts) {
+    if (!object) return null;
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const offsetChildren = o.offsetChildren !== false;
+    const offsetBareMesh = o.offsetBareMesh !== false;
+    const api = this._cldBuildNodeTransformApi();
+    let result = null;
+    if (api && typeof api.applyAdminNodeTransform === 'function') {
+      result = api.applyAdminNodeTransform(object, {
+        pos,
+        sizeMm,
+        pivot: rawPivotObj,
+        rotDeg: rotObj,
+        THREE,
+        offsetChildren,
+      });
+    } else {
+      result = this._applyAdminWallNodeTransformInline(
+        object,
+        pos,
+        sizeMm,
+        rawPivotObj,
+        rotObj,
+        offsetChildren
+      );
+    }
+    const bareMesh =
+      offsetBareMesh &&
+      object.isMesh &&
+      (!object.children || object.children.length === 0);
+    if (bareMesh && result && result.contentOffset) {
+      object.position.x += Number(result.contentOffset.x) || 0;
+      object.position.y += Number(result.contentOffset.y) || 0;
+      object.position.z += Number(result.contentOffset.z) || 0;
+    }
+    if (o.scale) this.applyItemScale(object, o.scale);
+    return result;
+  }
+
+  /** Inline parity shared (fallback without script). */
+  _applyAdminWallNodeTransformInline(group, pos, sizeMm, rawPivotObj, rotObj, offsetChildren) {
+    const pv = rawPivotObj && typeof rawPivotObj === 'object' ? rawPivotObj : { x: -1, y: -1, z: -1 };
+    const sz = sizeMm && typeof sizeMm === 'object' ? sizeMm : {};
+    const conv = (code, axis) => {
+      const n = Number(code);
+      const s = Number(sz[axis]) || 0;
+      return (-(Number.isFinite(n) ? n : 0) * s) / 2;
+    };
+    const rot = rotObj && typeof rotObj === 'object' ? rotObj : {};
+    const deg = (v) => {
+      if (typeof v === 'number' && Number.isFinite(v)) return v;
+      if (typeof v === 'string') {
+        const n = parseFloat(v);
+        return Number.isFinite(n) ? n : 0;
+      }
+      return 0;
+    };
     group.position.set(Number(pos?.x) || 0, Number(pos?.y) || 0, Number(pos?.z) || 0);
-    const rotObj = rot && typeof rot === 'object' ? rot : {};
-    if (rotObj.x) group.rotation.x = this.parseRotation(rotObj.x);
-    if (rotObj.y) group.rotation.y = this.parseRotation(rotObj.y);
-    if (rotObj.z) group.rotation.z = this.parseRotation(rotObj.z);
-    const pv = rawPivotObj && typeof rawPivotObj === 'object' ? rawPivotObj : {};
+    group.rotation.set(0, 0, 0);
+    const rx = deg(rot.x);
+    const ry = deg(rot.y);
+    const rz = deg(rot.z);
+    if (rx) group.rotateX(-THREE.MathUtils.degToRad(rx));
+    if (ry) group.rotateY(-THREE.MathUtils.degToRad(ry));
+    if (rz) group.rotateZ(-THREE.MathUtils.degToRad(rz));
+    const ox = conv(pv.x ?? -1, 'x');
+    const oy = conv(pv.y ?? -1, 'y');
+    const oz = conv(pv.z ?? -1, 'z');
+    group.userData = group.userData || {};
     group.userData._cldBlbPivotRaw = {
       x: Number(pv.x ?? -1),
       y: Number(pv.y ?? -1),
       z: Number(pv.z ?? -1),
     };
-    const ox = -(Number(pivot?.x) || 0);
-    const oy = -(Number(pivot?.y) || 0);
-    const oz = -(Number(pivot?.z) || 0);
     group.userData._cldBlbContentOffset = { x: ox, y: oy, z: oz };
-    for (const child of group.children) {
-      child.position.x += ox;
-      child.position.y += oy;
-      child.position.z += oz;
+    if (offsetChildren !== false && group.children) {
+      for (const child of group.children) {
+        if (!child || !child.position) continue;
+        child.position.x += ox;
+        child.position.y += oy;
+        child.position.z += oz;
+      }
     }
+    return { contentOffset: { x: ox, y: oy, z: oz } };
+  }
+
+  /**
+   * Канон админа для доски (shared). Alias to card transform.
+   */
+  _applyAdminWallNodeTransform(group, pos, sizeMm, rawPivotObj, rotObj) {
+    return this._applyAdminCardNodeTransform(group, pos, sizeMm, rawPivotObj, rotObj, {
+      offsetChildren: true,
+      offsetBareMesh: false,
+    });
+  }
+
+  /**
+   * BLB container without conv on children (slide/hinge shell): pos + R(-deg) only.
+   */
+  _applyAdminBlbPosNegRot(group, pos, rotObj) {
+    if (!group) return;
+    group.position.set(Number(pos?.x) || 0, Number(pos?.y) || 0, Number(pos?.z) || 0);
+    const api = this._cldBuildNodeTransformApi();
+    if (api && typeof api.applyAdminNegRot === 'function') {
+      api.applyAdminNegRot(group, rotObj || {}, THREE);
+      return;
+    }
+    group.rotation.set(0, 0, 0);
+    const rot = rotObj && typeof rotObj === 'object' ? rotObj : {};
+    const deg = (v) => {
+      if (typeof v === 'number' && Number.isFinite(v)) return v;
+      if (typeof v === 'string') {
+        const n = parseFloat(v);
+        return Number.isFinite(n) ? n : 0;
+      }
+      return 0;
+    };
+    const rx = deg(rot.x);
+    const ry = deg(rot.y);
+    const rz = deg(rot.z);
+    if (rx) group.rotateX(-THREE.MathUtils.degToRad(rx));
+    if (ry) group.rotateY(-THREE.MathUtils.degToRad(ry));
+    if (rz) group.rotateZ(-THREE.MathUtils.degToRad(rz));
+  }
+
+  /**
+   * BLB slide/hinge: тот же канон админа (не +deg).
+   * @deprecated предпочтительно _applyAdminWallNodeTransform
+   */
+  _applyBlbGroupTransformWithContentPivot(group, pos, pivot, rot, rawPivotObj, opts) {
+    void opts;
+    return this._applyAdminWallNodeTransform(
+      group,
+      pos,
+      {
+        x: Math.abs(Number(pivot?.x) || 0) * 2,
+        y: Math.abs(Number(pivot?.y) || 0) * 2,
+        z: Math.abs(Number(pivot?.z) || 0) * 2,
+      },
+      rawPivotObj && typeof rawPivotObj === 'object' ? rawPivotObj : { x: -1, y: -1, z: -1 },
+      rot || {}
+    );
   }
 
   /**
@@ -5593,7 +5724,9 @@ class ClodisBuilder {
       const empty = new THREE.Group();
       empty.name = facadeName;
       empty.userData.isDrillPlaceholder = true;
-      this.applyTransform(empty, pos, pivot, item.rot || {});
+      this._applyAdminCardNodeTransform(empty, pos, geometrySizeForPivot, item.pivot || {}, item.rot || {}, {
+        offsetChildren: false,
+      });
       this._invokeItemEvent(item, 'on_after_build', { parentSection, target: empty, size, pos, pivot });
       return empty;
     }
@@ -5924,30 +6057,15 @@ class ClodisBuilder {
 
     // BLB: тонкая оболочка фасада шкафа (z=0) или slide-ящик (pos.z из JSON, напр. s:z-16).
     if (thinShell || inSlideAnimator) {
-      facadeGroup.position.set(
-        Number(pos.x) || 0,
-        Number(pos.y) || 0,
-        Number(pos.z) || 0
+      // Тот же shared admin-контракт (R(-deg) + conv), не +deg.
+      this._applyAdminCardNodeTransform(
+        facadeGroup,
+        pos,
+        geometrySizeForPivot,
+        item.pivot || {},
+        item.rot || {},
+        { offsetChildren: true }
       );
-      const rotEarly = item.rot || {};
-      if (rotEarly.x) facadeGroup.rotation.x = this.parseRotation(rotEarly.x);
-      if (rotEarly.y) facadeGroup.rotation.y = this.parseRotation(rotEarly.y);
-      if (rotEarly.z) facadeGroup.rotation.z = this.parseRotation(rotEarly.z);
-      const ox = -pivot.x;
-      const oy = -pivot.y;
-      const oz = -pivot.z;
-      const rawPv = item.pivot || {};
-      facadeGroup.userData._cldBlbPivotRaw = {
-        x: Number(rawPv.x ?? -1),
-        y: Number(rawPv.y ?? -1),
-        z: Number(rawPv.z ?? -1),
-      };
-      facadeGroup.userData._cldBlbContentOffset = { x: ox, y: oy, z: oz };
-      for (const child of facadeGroup.children) {
-        child.position.x += ox;
-        child.position.y += oy;
-        child.position.z += oz;
-      }
     }
 
     this._dbg(`  ✅ Mesh создан для "${facadeName}":`, {
@@ -5987,7 +6105,14 @@ class ClodisBuilder {
     }
 
     if (!thinShell && !inSlideAnimator) {
-      this.applyTransform(facadeGroup, pos, pivot, item.rot || {});
+      this._applyAdminCardNodeTransform(
+        facadeGroup,
+        pos,
+        geometrySizeForPivot,
+        item.pivot || {},
+        item.rot || {},
+        { offsetChildren: true }
+      );
     }
 
     // Крепёж / модели на фасаде ящика (эксцентры fromJointScheme) — тот же BLB-offset, что у core.
@@ -6645,16 +6770,16 @@ class ClodisBuilder {
       /опора/i.test(modelName) ||
       /опора/i.test(modelKeyEarly) ||
       /support.?leg/i.test(modelKeyEarly);
-    // Контракт: опора → PlanPlace-seat; всё остальное (вкл. стык) → 1.9 conv_pivot+rot.
-    const usePlanPlaceOwn =
+    // Контракт: опора → clodis-load-model seat; всё остальное (вкл. стык) → 1.9 conv_pivot+rot.
+    const useClodisOwn =
       isSupportLegEarly &&
       !isJointHwModel &&
       typeof window !== 'undefined' &&
-      window.__cldPlanPlaceLoadModel &&
-      typeof window.__cldPlanPlaceLoadModel.buildPlanPlaceOwnObject === 'function';
+      window.__cldClodisLoadModel &&
+      typeof window.__cldClodisLoadModel.buildClodisOwnObject === 'function';
 
     group.position.set(Number(pos.x) || 0, Number(pos.y) || 0, Number(pos.z) || 0);
-    if (usePlanPlaceOwn) {
+    if (useClodisOwn) {
       content.position.set(0, 0, 0);
       placeholder.position.set(convX, convY, convZ);
     } else {
@@ -6662,7 +6787,7 @@ class ClodisBuilder {
     }
     group.add(content);
 
-    if (!usePlanPlaceOwn) {
+    if (!useClodisOwn) {
       if (treeRot.x) group.rotation.x = this.parseRotation(treeRot.x);
       if (treeRot.y) group.rotation.y = this.parseRotation(treeRot.y);
       if (treeRot.z) group.rotation.z = this.parseRotation(treeRot.z);
@@ -6677,9 +6802,9 @@ class ClodisBuilder {
         pos: { x: pos.x, y: pos.y, z: pos.z },
         pivot: { x: pv.x, y: pv.y, z: pv.z },
         rot: { x: treeRot.x, y: treeRot.y, z: treeRot.z },
-        treeRotSign: usePlanPlaceOwn ? -1 : 1,
+        treeRotSign: useClodisOwn ? -1 : 1,
         slot: { x: slotW, y: slotH, z: slotD },
-        planPlace: !!usePlanPlaceOwn,
+        clodisOwn: !!useClodisOwn,
       };
     }
 
@@ -6727,7 +6852,7 @@ class ClodisBuilder {
         pivot: item.pivot || {},
         buildEpoch: group.userData._cldModelEpoch,
       };
-      // treeRot в prepare — только опорам (PlanPlace −tree). Стык: rot уже на group.
+      // treeRot в prepare — только опорам (Clodis −tree). Стык: rot уже на group.
       if (isSupportLeg) {
         attachOpts.treeRot = treeRot;
       }
@@ -7463,15 +7588,14 @@ class ClodisBuilder {
               z: Number(pos.z) || 0,
             }
           : this._resolveCatalogModuleShellPositionBlb(pos, size, item.pivot || {});
-      group.position.set(shellPos.x, shellPos.y, shellPos.z);
-      const rot = item.rot || {};
-      if (rot.x) group.rotation.x = this.parseRotation(rot.x);
-      if (rot.y) group.rotation.y = this.parseRotation(rot.y);
-      if (rot.z) group.rotation.z = this.parseRotation(rot.z);
+      this._applyAdminBlbPosNegRot(group, shellPos, item.rot || {});
       // Как в админке: node.scale (Г-крыло scale.x=-1) — иначе комната теряет зеркало.
       this.applyItemScale(group, item.scale);
     } else {
-      this.applyTransform(group, pos, pivot, item.rot || {}, item.scale);
+      this._applyAdminCardNodeTransform(group, pos, size, item.pivot || {}, item.rot || {}, {
+        scale: item.scale,
+        offsetChildren: false,
+      });
     }
 
     if (etLowerModule === 'hinges' && this._hingeVerifyDbg()) {
@@ -7651,7 +7775,7 @@ class ClodisBuilder {
   }
 
   /**
-   * IKEA propping: вещи на верхней пласти полки (ymax), не сетка штанги.
+   * Clodis propping: вещи на верхней пласти полки (ymax), не сетка штанги.
    * Конфиг — interiorTemplates.shelfProps карточки наполнения. Не BOM, не bbox.
    */
   _maybeSpawnShelfPropsOnShelf(group, item, size, moduleRoleNorm) {
@@ -7787,7 +7911,7 @@ class ClodisBuilder {
       const by = b.box ? b.box.max.y : 0;
       return ay - by;
     });
-    // Ранг в колонке: 0 = низ … 1 = верх (для пустых как у IKEA).
+    // Ранг в колонке: 0 = низ … 1 = верх (для пустых как у Clodis).
     const colBuckets = new Map();
     for (let i = 0; i < sorted.length; i++) {
       const p = sorted[i];
@@ -9739,7 +9863,7 @@ class ClodisBuilder {
   }
 
   /**
-   * Реф PlanPlace: coords model/Присадка из дерева каталога, без post-shift детей.
+   * Реф Clodis: coords model/Присадка из дерева каталога, без post-shift детей.
    * Постановка на тыл полотна 16 мм — только _alignCatalogHingeFacadeZInSwing (сдвиг родителя anim).
    */
   _remapHingeAnimatorFacadePartZToRef(anim, shellD, logs) {
@@ -10344,7 +10468,7 @@ class ClodisBuilder {
   }
 
   /**
-   * Произвольные ±мм поверх дерева — не в рефе PlanPlace / не в превью.
+   * Произвольные ±мм поверх дерева — не в рефе Clodis / не в превью.
    * Позицию корпуса/фасада задают в админке (карточка / шаблон / «Петли по ролям»), не хардкодом здесь.
    */
   _applyRoomCatalogHingeZDepthOffsets(hingeMod, swing, facadeGroup, parentSection) {
@@ -10917,7 +11041,9 @@ class ClodisBuilder {
       if (inHingeAnimatorBlb) {
         this._applyFurnitureTransformRefInBlbParent(empty, pos, size, rawPivot, item.rot || {});
       } else {
-        this.applyTransform(empty, pos, pivot, item.rot || {});
+        this._applyAdminCardNodeTransform(empty, pos, size, rawPivot, item.rot || {}, {
+          offsetChildren: false,
+        });
       }
       this._invokeItemEvent(item, 'on_after_build', { parentSection, target: empty, size, pos, pivot });
       return empty;
@@ -10937,7 +11063,9 @@ class ClodisBuilder {
         if (inHingeAnimatorBlb || isSingleFaceDrill || isModelHostDrillFurni) {
           this._applyFurnitureTransformRefInBlbParent(empty, pos, size, rawPivot, item.rot || {});
         } else {
-          this.applyTransform(empty, pos, pivot, item.rot || {});
+          this._applyAdminCardNodeTransform(empty, pos, size, rawPivot, item.rot || {}, {
+            offsetChildren: false,
+          });
         }
         this._invokeItemEvent(item, 'on_after_build', { parentSection, target: empty, size, pos, pivot });
         return empty;
@@ -10954,7 +11082,7 @@ class ClodisBuilder {
         this._invokeItemEvent(item, 'on_after_build', { parentSection, target: wrap, size, pos, pivot });
         return wrap;
       }
-      this.applyTransform(mesh, pos, pivot, item.rot || {});
+      this._applyAdminCardNodeTransform(mesh, pos, size, rawPivot, item.rot || {});
       this._dbg(
         `✅ Фурнитура "${furnitureName}" создана: размер=(${size.x}, ${size.y}, ${size.z})мм, позиция=(${pos.x}, ${pos.y}, ${pos.z})мм`,
       );
@@ -10989,7 +11117,14 @@ class ClodisBuilder {
       }
       if (Number(drillTidEarly) > 0) group.userData.cfrnDrillTemplateId = Number(drillTidEarly);
     } else {
-      this.applyTransform(group, pos, pivot, effectiveItem.rot || item.rot || {});
+      this._applyAdminCardNodeTransform(
+        group,
+        pos,
+        size,
+        rawPivot,
+        effectiveItem.rot || item.rot || {},
+        { offsetChildren: false }
+      );
       mount = group;
     }
 
@@ -11426,13 +11561,6 @@ class ClodisBuilder {
    * applyTransform(pos − evaluatePivot) давал +size/2; rot на root ломал frame отверстий vs превью.
    */
   _applyFurnitureTransformRefInBlbParent(rootGroup, pos, size, rawPivotObj, rotObj) {
-    const w = Number(size?.x) || 0;
-    const h = Number(size?.y) || 0;
-    const d = Number(size?.z) || 0;
-    const pv = rawPivotObj && typeof rawPivotObj === 'object' ? rawPivotObj : {};
-    const convX = (-(Number(pv.x) || 0) * w) / 2;
-    const convY = (-(Number(pv.y) || 0) * h) / 2;
-    const convZ = (-(Number(pv.z) || 0) * d) / 2;
     rootGroup.position.set(Number(pos?.x) || 0, Number(pos?.y) || 0, Number(pos?.z) || 0);
     rootGroup.rotation.set(0, 0, 0);
     let own = rootGroup.getObjectByName('__furniture_own');
@@ -11444,13 +11572,30 @@ class ClodisBuilder {
     }
     own.position.set(0, 0, 0);
     own.rotation.set(0, 0, 0);
-    const rot = rotObj && typeof rotObj === 'object' ? rotObj : {};
-    if (rot.x) own.rotateX(-this.parseRotation(rot.x));
-    if (rot.y) own.rotateY(-this.parseRotation(rot.y));
-    if (rot.z) own.rotateZ(-this.parseRotation(rot.z));
-    own.translateX(convX);
-    own.translateY(convY);
-    own.translateZ(convZ);
+    const api = this._cldBuildNodeTransformApi();
+    const pv = rawPivotObj && typeof rawPivotObj === 'object' ? rawPivotObj : {};
+    if (api && typeof api.applyAdminNegRot === 'function') {
+      api.applyAdminNegRot(own, rotObj || {}, THREE);
+    } else {
+      const rot = rotObj && typeof rotObj === 'object' ? rotObj : {};
+      if (rot.x) own.rotateX(-this.parseRotation(rot.x));
+      if (rot.y) own.rotateY(-this.parseRotation(rot.y));
+      if (rot.z) own.rotateZ(-this.parseRotation(rot.z));
+    }
+    if (api && typeof api.applyAdminConvPivotTranslate === 'function') {
+      api.applyAdminConvPivotTranslate(own, pv, size, 1);
+    } else {
+      const off = api && typeof api.convPivotVec === 'function'
+        ? api.convPivotVec(pv, size)
+        : {
+            x: (-(Number(pv.x) || 0) * (Number(size?.x) || 0)) / 2,
+            y: (-(Number(pv.y) || 0) * (Number(size?.y) || 0)) / 2,
+            z: (-(Number(pv.z) || 0) * (Number(size?.z) || 0)) / 2,
+          };
+      own.translateX(off.x);
+      own.translateY(off.y);
+      own.translateZ(off.z);
+    }
     return own;
   }
 
@@ -11974,7 +12119,7 @@ class ClodisBuilder {
 
   /**
    * Кухня: высота опор → v:h_bottom; spec.id → cabinet_model из профиля/карточки.
-   * pos/size.xz/pivot — как в JSON конструктора (1:1 с админ-превью / PlanPlace).
+   * pos/size.xz/pivot — как в JSON конструктора (1:1 с админ-превью / Clodis).
    */
   _normalizeKitchenTemplateTree(tree) {
     // catalog_32 внутри НМ тоже нормализуем (раньше early-return резал swap SKU).
@@ -12738,10 +12883,11 @@ class ClodisBuilder {
           }
           let tpl = this._resolveModuleTemplateTreeFromCatalog(lookupKey, id);
           let jf = Array.isArray(tpl) ? this._countJointSchemeFramesInTree(tpl) : 0;
-          // Stale localStorage без fromJointScheme — перечитать /catalog_items/.
+          // Stale localStorage: только если дерева нет. jf===0 — норма (нет крепежа в карточке),
+          // не сбрасывать весь catalog_* и не тянуть static JSON на каждый hydrate.
           if (
             needKitchenCat &&
-            (!Array.isArray(tpl) || !tpl.length || jf === 0) &&
+            (!Array.isArray(tpl) || !tpl.length) &&
             /^catalog_\d+$/i.test(String(lookupKey || ''))
           ) {
             if (typeof window !== 'undefined' && window.__CLD_CATALOGS_DATA) {
@@ -12766,13 +12912,54 @@ class ClodisBuilder {
           if (Array.isArray(tpl) && tpl.length) {
             node.spec = node.spec && typeof node.spec === 'object' ? { ...node.spec } : {};
             node.spec.template_tree = JSON.parse(JSON.stringify(tpl));
+            // Подтянуть variables.main из карточки — иначе nested live_catalog с main:{}
+            // даёт v:corner_turn_pos_x / corner_leg_pos_x → 0 (цоколь угла).
+            try {
+              const catItem = this._getCatalogItemById(lookupKey, id);
+              const d = catItem?.data && typeof catItem.data === 'object' ? catItem.data : {};
+              const pickMain = (obj) => {
+                if (!obj || typeof obj !== 'object') return null;
+                if (obj.main && typeof obj.main === 'object') return { ...obj.main };
+                if (
+                  obj.h_bottom != null ||
+                  obj.corner_turn_pos_x != null ||
+                  obj.corner_leg_mm != null
+                ) {
+                  return { ...obj };
+                }
+                return null;
+              };
+              const catMain =
+                pickMain(d.variables) ||
+                pickMain(catItem?.variables) ||
+                pickMain(d.clodisVariables) ||
+                pickMain(catItem?.clodisVariables);
+              if (catMain && Object.keys(catMain).length) {
+                const prev =
+                  node.variables && typeof node.variables === 'object'
+                    ? node.variables
+                    : { visible: 1, main: {} };
+                const prevMain =
+                  prev.main && typeof prev.main === 'object' ? prev.main : {};
+                node.variables = {
+                  ...prev,
+                  visible: prev.visible ?? 1,
+                  main: { ...catMain, ...prevMain },
+                };
+              }
+            } catch (_) {}
             stats.hydrated++;
             stats.jointFrames += jf;
             if ((live || etLower === 'catalog_45') && jf === 0) {
-              console.error(
-                '[CLD][PARITY] hydrate OK but fromJointScheme frames=0 — крепёж не в дереве каталога',
-                { element_type: et, id, name: node.name },
-              );
+              if (!this.__cldParityFrames0Warned) this.__cldParityFrames0Warned = Object.create(null);
+              const warnKey = `${etLower}:${id}`;
+              if (!this.__cldParityFrames0Warned[warnKey]) {
+                this.__cldParityFrames0Warned[warnKey] = true;
+                console.warn(
+                  '[CLD][PARITY] hydrate OK but fromJointScheme frames=0 — крепёж не в дереве каталога',
+                  { element_type: et, id, name: node.name },
+                );
+              }
             }
           } else {
             stats.failed++;
@@ -13673,7 +13860,7 @@ class ClodisBuilder {
   }
 
   /**
-   * Реф main_core_v2_part19 CabinetHole._build_pos — координаты в мм относительно parent_size
+   * Реф cabinet-core-ref CabinetHole._build_pos — координаты в мм относительно parent_size
    * (контейнер furniture «Присадка», size = s:x × s:y × s:z аниматора).
    */
   _buildHolePositionRefClodis(parentSizeMm, posMm, realSizeMm, direction, isGlobal) {
@@ -13844,13 +14031,21 @@ class ClodisBuilder {
         refPos.y + pivotOff.y,
         refPos.z + pivotOff.z
       );
-      const rot = item.rot || {};
-      if (rot.x) group.rotation.x = this.parseRotation(rot.x);
-      if (rot.y) group.rotation.y = this.parseRotation(rot.y);
-      if (rot.z) group.rotation.z = this.parseRotation(rot.z);
+      const api = this._cldBuildNodeTransformApi();
+      if (api && typeof api.applyAdminNegRot === 'function') {
+        api.applyAdminNegRot(group, item.rot || {}, THREE);
+      } else {
+        this._applyAdminBlbPosNegRot(
+          group,
+          { x: refPos.x + pivotOff.x, y: refPos.y + pivotOff.y, z: refPos.z + pivotOff.z },
+          item.rot || {}
+        );
+      }
       group.userData.holePosRef = 'global';
     } else {
-      this.applyTransform(group, pos, pivot, item.rot || {});
+      this._applyAdminCardNodeTransform(group, pos, normalizedSize, item.pivot || {}, item.rot || {}, {
+        offsetChildren: true,
+      });
     }
 
     this._invokeItemEvent(item, 'on_after_build', { parentSection, target: group, size: normalizedSize, pos, pivot });
@@ -14911,16 +15106,31 @@ class ClodisBuilder {
     return 16;
   }
 
-  // Apply transform (position, pivot, rotation[, scale])
+  /**
+   * @deprecated phase2 one-contract: не использовать.
+   * Старый смысл (+deg, pos-evaluatePivot) ЗАМЕНЁН shared admin-контрактом.
+   * Оставлен как тонкий мост: восстанавливает size из |pivot|*2 если возможно.
+   */
   applyTransform(object, position, pivot, rotation, scale) {
-    object.position.set(position.x - pivot.x, position.y - pivot.y, position.z - pivot.z);
-
-    // Apply rotation
-    if (rotation.x) object.rotation.x = this.parseRotation(rotation.x);
-    if (rotation.y) object.rotation.y = this.parseRotation(rotation.y);
-    if (rotation.z) object.rotation.z = this.parseRotation(rotation.z);
-
-    this.applyItemScale(object, scale);
+    if (typeof console !== 'undefined' && console.warn) {
+      console.warn(
+        '[ClodisBuilder] applyTransform is retired (phase2); use _applyAdminCardNodeTransform'
+      );
+    }
+    const sizeMm = {
+      x: Math.abs(Number(pivot?.x) || 0) * 2,
+      y: Math.abs(Number(pivot?.y) || 0) * 2,
+      z: Math.abs(Number(pivot?.z) || 0) * 2,
+    };
+    // pivot сюда уже evaluatePivot(mm); raw codes неизвестны → approx из знака.
+    const raw = {
+      x: Number(pivot?.x) === 0 ? 0 : Number(pivot?.x) > 0 ? 1 : -1,
+      y: Number(pivot?.y) === 0 ? 0 : Number(pivot?.y) > 0 ? 1 : -1,
+      z: Number(pivot?.z) === 0 ? 0 : Number(pivot?.z) > 0 ? 1 : -1,
+    };
+    return this._applyAdminCardNodeTransform(object, position, sizeMm, raw, rotation || {}, {
+      scale,
+    });
   }
 
   /** node.scale из Clodis JSON (число или строка). По умолчанию 1. */

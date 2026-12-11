@@ -12,7 +12,12 @@ JSON карточки (`size` / `pos` / `pivot` / `rot`) исполняет **о
 `js/clodis/cld-build-node-transform.js`  
 → `T(pos) * R(−deg) * T(conv_pivot)` (`conv = −pivot * size / 2`).
 
-Админ (`js/constructor/constructor-clodis.js` — **канон A**) и комната (`js/ClodisBuilder-builderScale2.js` → `buildWall` для wall/plinth/cokol/countertop/tabletop) — только этот путь.
+Админ (`js/constructor/constructor-clodis.js` — **канон A**) и комната (`js/ClodisBuilder-builderScale2.js`) — только этот путь для узлов дерева карточки:
+
+- доски: `buildWall` → `_applyAdminWallNodeTransform`
+- facade / module / furniture / hole / animator / section rot: `_applyAdminCardNodeTransform` / `_applyAdminBlbPosNegRot` / furniture own_object via shared
+
+**Запрещено:** живой `applyTransform(+deg, pos−evaluatePivot)` для этих путей (фаза 2: retired → warn + bridge).
 
 Не править: `src/constructor-clodis.js` (STALE), `js/ClodisBuilder.js` (OBSOLETE twin).  
 Не запускать: `npm run sync:constructor-clodis` (затрёт one-build из stale src).

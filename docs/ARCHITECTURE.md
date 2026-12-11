@@ -129,7 +129,7 @@ Autosave / draft / projects. Отдельный режим задач; не чи
 | Хост | Роль |
 |------|------|
 | `js/constructor/constructor-clodis.js` | **канон A** превью; `_build_rot` / `_build_pivot` → shared |
-| `js/ClodisBuilder-builderScale2.js` `buildWall` | те же формулы; **не** свой `applyTransform` для досок |
+| `js/ClodisBuilder-builderScale2.js` | `buildWall` + facade/module/furniture/hole/animator → shared; **не** legacy `applyTransform` |
 | Комната (place) | только vars проекта + посадка root на стену/ячейку |
 
 **Фаза 1 (одна правда исходников, 2026-12-11):**
@@ -137,6 +137,11 @@ Autosave / draft / projects. Отдельный режим задач; не чи
 - Канон конструктора = живой `js/constructor/…` (не `src/constructor-clodis.js` — STALE).
 - `npm run sync:constructor-clodis` **заблокирован** (нельзя затереть one-build из `src/`).
 - Живой билдер комнаты = `ClodisBuilder-builderScale2.js`; `js/ClodisBuilder.js` — OBSOLETE twin.
+
+**Фаза 2 (один executor, 2026-12-11, bust `oneBuild2`):**
+
+- Все card-tree `build*` через `_applyAdminCardNodeTransform` / `_applyAdminBlbPosNegRot` / shared furniture own_object.
+- Legacy `applyTransform` retired (warn + bridge); не добавлять новые вызовы.
 
 **Запрещено:** подкручивать mm / знак `rot` только в комнате «под скрин».  
 Расхождение админ≠комната = баг shared build, не «вторая геометрия».  
