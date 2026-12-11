@@ -35,8 +35,9 @@ const HELPER_MAP = [
 ];
 
 function renameBuildMethods(text) {
-  return text.replace(/\b_build_([a-zA-Z0-9]+)\b/g, (_, name) => {
-    const parts = name.split('_');
+  // Allow underscores inside the suffix (_build_comp_obj, _build_c_rot).
+  return text.replace(/\b_build_([a-zA-Z0-9_]+)\b/g, (_, name) => {
+    const parts = name.split('_').filter(Boolean);
     const camel = parts
       .map((part, i) => (i === 0 ? part : part.charAt(0).toUpperCase() + part.slice(1)))
       .join('');

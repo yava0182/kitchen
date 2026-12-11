@@ -4910,7 +4910,7 @@ class CldNode extends THREE.Group {
   buildStructure() { return this._cldBuildStruct(); }
   buildParams(params) { return this._cldBuildParams(params); }
   buildComputed() { return this._cldBuildComputed(); }
-  buildContext() { return this._build_comp_obj(); }
+  buildContext() { return this._cldBuildCompObj(); }
   calculateDimensions() { return this._cldBuildSize(); }
   computePosition() { return this._cldBuildPos(); }
   calculatePivot() { return this._cldBuildPivot(); }
@@ -4991,7 +4991,7 @@ class CldNode extends THREE.Group {
     this._before_params(params);
     this._cldBuildParams(params);
     this._cldBuildComputed();
-    this._build_comp_obj();
+    this._cldBuildCompObj();
     this._before_build();
     this._build();
     this._after_build();
@@ -5074,7 +5074,7 @@ class CldNode extends THREE.Group {
     };
   }
 
-  _build_comp_obj() {
+  _cldBuildCompObj() {
     const p = this.config || {};
     const isRoot = !!this.userData.is_root;
     
@@ -5321,7 +5321,7 @@ class CldNode extends THREE.Group {
     }
   }
 
-  _build_c_rot() {
+  _cldBuildCRot() {
     // Референс: дополнительный поворот (c_rot) применяют после pivot
     const p = this.config || {};
     const c = this.calculated.c_object;
@@ -6153,7 +6153,7 @@ class CldNode extends THREE.Group {
     this._cldBuildRot();
     this._cldBuildScale();
     this.calculatePivot();
-    this._build_c_rot();
+    this._cldBuildCRot();
     if (this.config.active) this.buildGeometry();
     // Debug: trace children building for furniture/holes
     if (window.__CLD_DEBUG_TREE_BUILD || window.__CLD_DEBUG_FURNI_HOLES) {
@@ -7738,7 +7738,7 @@ class CldFacadeNode extends CldNode {
     // ⭐ КРИТИЧНО: pivot ДО поворота для правильного позиционирования топа
     this.calculatePivot();
     this._cldBuildRot();
-    this._build_c_rot();
+    this._cldBuildCRot();
     if (this.config.active) this.buildGeometry();
     this.buildChildren();
     this._cldBuildAccessories();
@@ -8947,7 +8947,7 @@ class CldPathNode extends CldNode {
   }
 
   /** Реф: у path helpers не синхронизируем с own_object (pivot только на solid). */
-  _build_c_rot() {
+  _cldBuildCRot() {
     const p = this.config || {};
     const c = this.calculated?.c_object || {};
     const sectionSize = c.parent_size || c.root_size || new THREE.Vector3();
@@ -10863,7 +10863,7 @@ class CldAnimatorNode extends CldSectionNode {
     this._cldBuildRot();
     this._cldBuildScale();
     this.calculatePivot();
-    this._build_c_rot();
+    this._cldBuildCRot();
     if (this.config.active) this.buildGeometry();
     this.buildChildren();
     this._setupAnimatorSwingIfNeeded();
@@ -11172,7 +11172,7 @@ CldAnimatorNode.prototype._cldBuildDirection = CldFillNode.prototype._cldBuildDi
 class ModuleRootNode extends CldNode {
   _cldBuildComputed() {
     super._cldBuildComputed();
-    // ЛОГИКА Clodis: для root сразу задаём root_size (мм) из params.size ДО _build_comp_obj
+    // ЛОГИКА Clodis: для root сразу задаём root_size (мм) из params.size ДО _cldBuildCompObj
     // чтобы дочерние элементы могли использовать его в evalExpr('s:x')
     const p = this.config || {};
     const rootSizeX = Number(p.size?.x ?? 0);
@@ -15210,7 +15210,7 @@ function _computeJointTemplateLocalFrames(panelRoot, schemeEntries) {
   return out;
 }
 
-/** parent_size для joint furniture pos — 1:1 с CldNode._build_comp_obj / _cldBuildPos. */
+/** parent_size для joint furniture pos — 1:1 с CldNode._cldBuildCompObj / _cldBuildPos. */
 function _jointPanelParentSizeMmForBuildPos(panelRoot, bbox) {
   const computed = panelRoot?.userData?.computed?.size;
   if (computed && Number(computed.x) > 0 && Number(computed.y) > 0 && Number(computed.z) > 0) {
