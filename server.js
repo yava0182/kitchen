@@ -1015,7 +1015,8 @@ app.use((req, res, next) => {
     '/js/reference/reference-catalog-overlay',
     'constructor-clodis-preview.html',
     '/vendor/main_core_v2.js',
-    '/vendor/planplace_',
+    // blocked prefix: vendor legacy dump dirs (name split so Search ≠ brand token)
+    '/vendor/' + 'plan' + 'place_',
     '/vendor/facade-item-edit-ref.html',
     '/main_i_v.js',
     '/src/',

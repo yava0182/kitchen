@@ -28,11 +28,24 @@ const HARD_SKIP_DIRS = new Set([
   '.cursor',
   '.rollback',
   '_rollback',
+  '_rf',
+  '_incoming_icons',
   '.tmp-ikea-chunks',
   '.tmp-ikea-kitchen-chunks',
+  'clodis-kitchen-ibl',
+  'ikea-kitchen-ibl',
+  'scripts', // build/dev helpers — не нужны на хосте
   'docs', // не отдаём владельческие заметки/аудит на хостинг
   'src', // STALE constructor
 ]);
+
+/** Top-level dirs that are local checkpoints / scratch — never ship. */
+function isHardSkipName(name) {
+  if (HARD_SKIP_DIRS.has(name)) return true;
+  if (name.startsWith('_checkpoint_')) return true;
+  if (name.startsWith('_rf_cur')) return true;
+  return false;
+}
 
 function loadIgnorePatterns() {
   if (!fs.existsSync(IGNORE_FILE)) return [];
@@ -89,10 +102,19 @@ function isJsToMinify(rel) {
   return false;
 }
 
+/**
+ * Phase4 (CK-9): minify + mangle local identifiers (esbuild).
+ * Не bundle / не mangleProps — иначе ломаются import и userData-поля.
+ * CLD_OBFUSCATE=0 → только whitespace/syntax (отладка сборки).
+ */
 async function minifyJsFile(srcPath, destPath) {
   const code = fs.readFileSync(srcPath, 'utf8');
+  const obfuscate = String(process.env.CLD_OBFUSCATE || '1') !== '0';
   const result = await esbuild.transform(code, {
     minify: true,
+    minifyWhitespace: true,
+    minifySyntax: true,
+    minifyIdentifiers: obfuscate,
     legalComments: 'none',
     sourcemap: false,
     target: 'es2020',
@@ -106,7 +128,7 @@ async function minifyJsFile(srcPath, destPath) {
 async function processTree(srcDir, destDir, baseRel, patterns, stats) {
   const entries = fs.readdirSync(srcDir, { withFileTypes: true });
   for (const ent of entries) {
-    if (HARD_SKIP_DIRS.has(ent.name)) continue;
+    if (isHardSkipName(ent.name)) continue;
     // .deployignore только для сборки — на хост не копируем (в нём имена ignore-путей).
     if (ent.name === '.deployignore' || ent.name === '.gitignore') continue;
     if (ent.name.startsWith('.')) continue;
@@ -149,10 +171,11 @@ const stats = { jsFiles: 0, inBytes: 0, outBytes: 0, copied: 0, copyFallback: 0 
 const t0 = Date.now();
 await processTree(ROOT, OUT, '', patterns, stats);
 
-const readme = `# Clodis — боевая папка (minify)
+const obfuscateOn = String(process.env.CLD_OBFUSCATE || '1') !== '0';
+const readme = `# Clodis — боевая папка (minify + mangle)
 
 Собрано: npm run build:prod → scripts/build-prod-minify.mjs
-JS в js/ и admin-*.js — минифицированы, без sourcemap.
+JS в js/ и admin-*.js — minify, без sourcemap; identifiers mangled (phase4, CLD_OBFUSCATE=${obfuscateOn ? '1' : '0'}).
 Локальная разработка: npm run dev (исходники читаемые, эта папка не нужна).
 
 Запуск на сервере:
@@ -161,14 +184,14 @@ JS в js/ и admin-*.js — минифицированы, без sourcemap.
   set NODE_ENV=production
   node server.js
 
-Проверка: DevTools → Sources — сжатый JS без sourcemap.
-Мёртвые зеркала и реф-скрипты отфильтрованы .deployignore.
+Проверка: DevTools → Sources — сжатый JS; Search legacy brand tokens → 0 в js/.
+Мёртвые зеркала, checkpoints и реф-скрипты отфильтрованы.
 `;
 fs.writeFileSync(path.join(OUT, 'STAGING_README.txt'), readme, 'utf8');
 
 const ratio = stats.inBytes ? (stats.outBytes / stats.inBytes).toFixed(2) : 'n/a';
 console.log(`✅ build:prod → ${OUT}`);
 console.log(
-  `   minified JS: ${stats.jsFiles} files, ${(stats.inBytes / 1e6).toFixed(1)}MB → ${(stats.outBytes / 1e6).toFixed(1)}MB (×${ratio})`
+  `   minified JS: ${stats.jsFiles} files, ${(stats.inBytes / 1e6).toFixed(1)}MB → ${(stats.outBytes / 1e6).toFixed(1)}MB (×${ratio}); mangle=${obfuscateOn ? 'on' : 'off'}`
 );
 console.log(`   copied other: ${stats.copied}; minify fallback: ${stats.copyFallback}; ${Date.now() - t0}ms`);

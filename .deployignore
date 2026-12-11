@@ -58,4 +58,29 @@ js/Furniture.ts.example
 
 # Build-only; no need on host (paths may name ignored legacy files)
 .deployignore
+# Dead mirror — not the live API (live = root server.js)
+public/server.js
+
+# --- Checkpoints / scratch (PP DNA + dead trees; not live room) ---
+_checkpoint_*
+_rf
+_rf_cur*
+_incoming_icons
+.rollback
+# Local IBL / export scratch (not the room ship path)
+clodis-kitchen-ibl
+ikea-kitchen-ibl
+js/clodis-beauty
+# Dev/build scripts — not needed to run the room on host
+scripts
+# (kept in git; build:prod reads .deployignore + build script from repo root)
+# Vendor ref dumps that still name PlanPlace (room does not load these)
+vendor/main_core_v2_part*
+vendor/catalog-item-edit-REFERENCE.html
+vendor/custom_admin.js
+vendor/section_class_full.js
+vendor/section_code_partial.js
+vendor/common_functions.js
+vendor/clodis/common_functions.js
+vendor/THREE_BufferGeometryUtils.js
 
