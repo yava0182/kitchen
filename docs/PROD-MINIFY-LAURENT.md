@@ -46,7 +46,7 @@ node server.js
 | `npm run stage:prod:copy-only` | Старое копирование **без** minify (не для IP) |
 | `npm run dev` | Локалка, читаемый код |
 
-## Дальше (ещё не делали)
+## Дальше
 
-1. Rename pass — переименовать видимые PlanPlace-имена в бою.  
+1. ~~Rename pass~~ — см. `docs/PP-DNA-RENAME-LAURENT.md` (CK-6, исходники; в бою после `build:prod` тоже уходят сжатыми).  
 2. Когда починим HTML/module для Vite MPA — можно добавить настоящий bundle; сейчас minify без смены архитектуры загрузки.
