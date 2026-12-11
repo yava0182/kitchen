@@ -1850,8 +1850,8 @@
   }
 
   /**
-   * Fallback опоры, если PlanPlace API нет.
-   * Основной путь: buildPlanPlaceOwnObject (−tree + pivot + card).
+   * Fallback опоры, если __cldClodisLoadModel нет.
+   * Основной путь: buildClodisOwnObject (−tree + pivot + card).
    */
   function prepareKitchenSupportLegRoot(root, mergedSpec, entry, sizeMm) {
     const THREE = getThree();
@@ -2148,10 +2148,7 @@
     root.rotation.set(0, 0, 0);
     root.updateMatrixWorld(true);
 
-    // Контракт: опора XOR стык. Опора — Clodis seat (бывший PlanPlace); fallback — низ слота.
-    // После rename planplace→clodis index грузит clodis-load-model.js; без этого API
-    // prepareKitchenSupportLegRoot центрировал опору (−h/2…+h/2) → floor-snap поднимал
-    // модуль на h/2 и доски цоколя «улетали» вверх, ноги голые.
+    // Контракт: опора XOR стык. Опора — Clodis seat; fallback — низ слота (y=0).
     if (supportLegLike && !jointHardware && !jointTemplateModel) {
       const seatOpts = {
         tpl,
@@ -2165,17 +2162,6 @@
       const cldApi = global.__cldClodisLoadModel;
       if (cldApi && typeof cldApi.buildClodisOwnObject === 'function') {
         const own = cldApi.buildClodisOwnObject(seatOpts);
-        if (own) {
-          own.userData = own.userData || {};
-          own.userData.cldSupportLeg = true;
-          if (modelId) own.userData.modelSpecId = modelId;
-          own.userData._cldSupportLegPrepared = true;
-          return own;
-        }
-      }
-      const ppApi = global.__cldPlanPlaceLoadModel;
-      if (ppApi && typeof ppApi.buildPlanPlaceOwnObject === 'function') {
-        const own = ppApi.buildPlanPlaceOwnObject(seatOpts);
         if (own) {
           own.userData = own.userData || {};
           own.userData.cldSupportLeg = true;
@@ -2688,7 +2674,7 @@
           return;
         }
 
-        // Один вход. PlanPlace только внутри prepare для опор.
+        // Один вход. Seat опор — внутри prepare (Clodis own-object).
         // Стык = тело 1.9. Без applyCatalogCardOrientAfterPrepare снаружи.
         const root = prepareCabinetModelRoot(tpl, mergedSpec, entry, sizeMm, {
           pivot: opts?.pivot || null,
@@ -3041,7 +3027,7 @@
         sizeMm: { x: 0, y: 0, z: 0 },
         pivot: {},
         treeRot: {},
-        usePlanPlace: false,
+        useClodisOwn: false,
         buildEpoch: epoch,
       });
       n += 1;

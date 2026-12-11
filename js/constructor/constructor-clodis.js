@@ -2448,8 +2448,8 @@ function _rebuildM3PreviewFromCatalogPipeline() {
   if (!_m3PreviewRoot || !_m3RawTplSource) return null;
   const loaderApi =
     typeof globalThis !== 'undefined' ? globalThis.__cldRoomCabinetModels : null;
-  const ppApi =
-    typeof globalThis !== 'undefined' ? globalThis.__cldPlanPlaceLoadModel : null;
+  const cldOwnApi =
+    typeof globalThis !== 'undefined' ? globalThis.__cldClodisLoadModel : null;
   while (_m3PreviewRoot.children.length) {
     const ch = _m3PreviewRoot.children[0];
     _m3PreviewRoot.remove(ch);
@@ -2496,9 +2496,9 @@ function _rebuildM3PreviewFromCatalogPipeline() {
     cldSupportLeg: supportLike || undefined,
     fitToSize: supportLike ? false : _m3LastModelParams?.fitToSize,
   };
-  // Тот же buildPlanPlaceOwnObject, что комната (tree пустой в карточке).
-  if (ppApi && typeof ppApi.buildPlanPlaceOwnObject === 'function') {
-    prepared = ppApi.buildPlanPlaceOwnObject({
+  // Тот же buildClodisOwnObject, что комната (tree пустой в карточке).
+  if (cldOwnApi && typeof cldOwnApi.buildClodisOwnObject === 'function') {
+    prepared = cldOwnApi.buildClodisOwnObject({
       tpl,
       entry,
       spec,
@@ -2540,7 +2540,7 @@ function _rebuildM3PreviewFromCatalogPipeline() {
   _m3PreviewRoot.add(unitsWrap);
   _m3PreviewRoot.updateMatrixWorld(true);
   try {
-    const dbg = prepared?.userData?._cldSupportLegDebug || prepared?.userData?._cldPlanPlaceDebug;
+    const dbg = prepared?.userData?._cldSupportLegDebug || prepared?.userData?._cldLoadModelDebug;
     console.log('[CLD][m3preview] catalog pipeline', {
       supportLike,
       cardRot: entry?.params?.rot,
