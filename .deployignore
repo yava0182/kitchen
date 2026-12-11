@@ -32,3 +32,20 @@ scripts/create-analysis.js
 src/
 vendor/facade-item-edit-ref.html
 dist-production/
+
+# --- Public ship hygiene (hide PlanPlace / dead mirrors) ---
+# Legacy seat API (room uses js/clodis-load-model.js). Keep in git for local ref.
+js/planplace-load-model.js
+# Obsolete room builder (live = ClodisBuilder-builderScale2.js)
+js/ClodisBuilder.js
+# Dump helpers — not needed on host
+scripts/pp-dump*
+# Backup / corrupt copies (contain old strings)
+*.bak
+*.broken*
+*corrupt*
+*.bak-*
+**/*.bak
+**/*.broken*
+**/*corrupt*
+index.html.broken*

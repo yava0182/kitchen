@@ -6,7 +6,8 @@
  * Запуск: npm run build:prod
  * Просмотр: cd dist-production && npm ci --omit=dev && NODE_ENV=production node server.js
  *
- * Не PlanPlace-rename: только сжатие / без sourcemap.
+ * Игнор мёртвого/реф-груза: .deployignore (+ HARD_SKIP_DIRS).
+ * Только сжатие / без sourcemap (не bundle).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -161,8 +162,8 @@ JS в js/ и admin-*.js — минифицированы, без sourcemap.
   set NODE_ENV=production
   node server.js
 
-Проверка IP: DevTools → Sources — не должно быть комментариев/имён как в git.
-Следующий шаг защиты (отдельно): rename/obfuscate символов PlanPlace-DNA.
+Проверка: DevTools → Sources — сжатый JS без sourcemap.
+Мёртвые зеркала и реф-скрипты отфильтрованы .deployignore.
 `;
 fs.writeFileSync(path.join(OUT, 'STAGING_README.txt'), readme, 'utf8');
 
