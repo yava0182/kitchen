@@ -10,7 +10,7 @@ import '../kitchen/kitchen-upper-g-cell.js?v=20261115-upperGTop15';
 import '../kitchen/kitchen-upper-g-place.js?v=20261117-upperGCorpusSpan1';
 import '../kitchen/kitchen-corner-cell.js?v=20261116-lCorner1050';
 import '../kitchen/kitchen-base-engine.js?v=20261117-from179';
-import { setupCameraControls, CAMERA_FAR_MM, CAMERA_NEAR_MAX_MM, syncCameraNearClip, applyIkeaEmptyRoomCamera, syncRoomEditPlanFrustum } from './camera.js?v=20261109-orbitsmooth1';
+import { setupCameraControls, CAMERA_FAR_MM, CAMERA_NEAR_MAX_MM, syncCameraNearClip, applyClodisEmptyRoomCamera, syncRoomEditPlanFrustum } from './camera.js?v=20261211-clodisExport2';
 import { setupEventListeners } from '../events/mouse-handler.js';
 import {
   animate,
@@ -474,7 +474,7 @@ function initRoom() {
   console.log('✅ Комната добавлена в сцену');
   console.log('  wallPlanes.length:', state.wallPlanes.length);
 
-  applyIkeaEmptyRoomCamera(state.room, state.camera);
+  applyClodisEmptyRoomCamera(state.room, state.camera);
 
   // Добавляем иконки на сцену (как на скриншоте)
   addSceneIcons();

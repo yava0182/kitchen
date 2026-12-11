@@ -2,9 +2,9 @@
 // This file replaces the monolithic main.js
 
 // Import core modules
-import { init } from './core/init.js?v=20261118-adminWt1';
+import { init } from './core/init.js?v=20261211-clodisExport2';
 import { animate } from './core/renderer.js?v=20261118-adminWt1';
-import { setupCameraControls } from './core/camera.js?v=20261211-clodisExport1';
+import { setupCameraControls } from './core/camera.js?v=20261211-clodisExport2';
 
 // Needed for rounded edge geometry parity with constructor preview
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';

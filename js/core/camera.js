@@ -1465,6 +1465,16 @@ export function frameCameraToSection(sectionData, options = {}) {
  * Call after room.group is centered at origin.
  * @param {{ intro?: boolean }} [opts] intro=true — старт дальше, lerp к финалу (открытие планировщика).
  */
+/** @deprecated Ikea name — use applyClodisEmptyRoomCamera */
+export function applyIkeaEmptyRoomCamera(room = state.room, camera = state.camera, opts = {}) {
+  return applyClodisEmptyRoomCamera(room, camera, opts);
+}
+
+/** @deprecated Ikea name — use cancelClodisEmptyCameraIntro */
+export function cancelIkeaEmptyCameraIntro() {
+  return cancelClodisEmptyCameraIntro();
+}
+
 export function applyClodisEmptyRoomCamera(room = state.room, camera = state.camera, opts = {}) {
   // Не сбивать плоский 2D-пресет сцены (кнопки Сверху/Прямо/Сбоку).
   // Room-edit и явный force3d / setSceneViewPreset('3d') — можно.

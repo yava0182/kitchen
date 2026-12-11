@@ -9,7 +9,7 @@
  */
 
 import { state } from '../utils/state.js';
-import { setTopViewCamera, applyIkeaEmptyRoomCamera } from '../core/camera.js?v=20261110-ikeaPort10';
+import { setTopViewCamera, applyClodisEmptyRoomCamera } from '../core/camera.js?v=20261211-clodisExport2';
 import { updateRoomDimensionLabels } from '../ui/scene-icons.js?v=20261027-nmu142q';
 import {
   mountRoomEditOpenings,
@@ -482,7 +482,7 @@ export function setRoomEditViewMode(mode) {
     try {
       if (typeof window !== 'undefined') window.__cldSceneViewPreset = '3d';
     } catch (_) {}
-    applyIkeaEmptyRoomCamera(state.room, state.camera, { intro: false, force3d: true });
+    applyClodisEmptyRoomCamera(state.room, state.camera, { intro: false, force3d: true });
     keepCeilingHidden();
     hideDimensionLabels();
     const layer = document.getElementById('cld-room-outer-dim-lines');
@@ -855,13 +855,13 @@ export function exitKitchenShapePlanView() {
       window.__cldSetSceneViewPreset('3d');
     } else if (typeof window.__cldExitRoomEditPlanOrtho === 'function') {
       window.__cldExitRoomEditPlanOrtho();
-      applyIkeaEmptyRoomCamera(state.room, state.camera, { intro: false, force3d: true });
+      applyClodisEmptyRoomCamera(state.room, state.camera, { intro: false, force3d: true });
     } else {
-      applyIkeaEmptyRoomCamera(state.room, state.camera, { intro: false, force3d: true });
+      applyClodisEmptyRoomCamera(state.room, state.camera, { intro: false, force3d: true });
     }
   } catch (_) {
     try {
-      applyIkeaEmptyRoomCamera(state.room, state.camera, { intro: false, force3d: true });
+      applyClodisEmptyRoomCamera(state.room, state.camera, { intro: false, force3d: true });
     } catch (_) {}
   }
 }

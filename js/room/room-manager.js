@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { state, WALL_THICKNESS } from '../utils/state.js';
-import { applyIkeaEmptyRoomCamera } from '../core/camera.js?v=20261109-orbitsmooth1';
+import { applyClodisEmptyRoomCamera } from '../core/camera.js?v=20261211-clodisExport2';
 import {
   updateRoomDimensionLabels,
   rebuildSectionZoneEditIconsForSection,
@@ -184,10 +184,10 @@ export function closeEditRoomModal() {
     if (typeof window.__cldSetSceneViewPreset === 'function') {
       window.__cldSetSceneViewPreset('3d');
     } else {
-      applyIkeaEmptyRoomCamera(state.room, state.camera, { intro: false, force3d: true });
+      applyClodisEmptyRoomCamera(state.room, state.camera, { intro: false, force3d: true });
     }
   } catch (_) {
-    applyIkeaEmptyRoomCamera(state.room, state.camera, { intro: false, force3d: true });
+    applyClodisEmptyRoomCamera(state.room, state.camera, { intro: false, force3d: true });
   }
   if (state.controls && state.controls.update && state.initialCameraTarget) {
     state.controls.target.copy(state.initialCameraTarget);
