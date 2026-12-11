@@ -36,7 +36,7 @@ import {
   validateKitchenBaseCellWidthMm,
   findKitchenBaseInSectionZone,
   getKitchenBaseWidthLimitsMm,
-} from '../furniture/furniture-manager.js?v=20261211-oneBuild2b';
+} from '../furniture/furniture-manager.js?v=20261211-clodisExport1';
 import {
   computeFurnitureWorldBBoxNoAo,
   computeFurnitureLayoutWorldBBoxNoAo,

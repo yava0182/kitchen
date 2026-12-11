@@ -23,7 +23,7 @@ import {
   refreshFurnitureDecors,
   initStep5DefaultDecorsFromRoomConfig,
   rebuildAllRoomFurnitureForStep4Toggles,
-} from '../furniture/furniture-manager.js?v=20261211-oneBuild2b';
+} from '../furniture/furniture-manager.js?v=20261211-clodisExport1';
 import { getEndCabinetRule } from '../sections/section-end-cabinet.js?v=20260917-endcab-nobridge';
 import { initColorWheel } from './color-wheel.js?v=20261118-step5Color2';
 import { mergeRoomStepsConfigPreservingLocal, writeRoomStepsConfig } from '../sections/trim-part-registry.js?v=20260902-room-edit-p1';

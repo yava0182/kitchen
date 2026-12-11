@@ -14,7 +14,7 @@ import {
   finishFurnitureDragFromCanvas,
   updateFurnitureHoverHighlight,
   clearAllFurnitureHighlights,
-} from '../furniture/furniture-manager.js?v=20261211-oneBuild2b';
+} from '../furniture/furniture-manager.js?v=20261211-clodisExport1';
 import { isPendingEndCabinetModule } from '../sections/section-end-cabinet.js?v=20260917-endcab-nobridge';
 import { updateRoomDimensionLabels } from '../ui/scene-icons.js?v=20261027-nmu142q';
 import { getWallAxes } from '../utils/wall-coords.js';

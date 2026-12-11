@@ -30,7 +30,7 @@ import {
 } from './furniture-ghost.js?v=20261115-upperGLeft27';
 import { updateMousePosition } from '../events/mouse-handler.js';
 import { hideFurniturePerimeterMarker, showFurniturePerimeterMarker, showSectionPerimeterMarker } from '../ui/markers.js';
-import { applyRoomCabinetStudioLook, syncAllRoomCabinetStudio, syncAllSectionTrimStudio, applySectionTrimStudioLookForSectionId, refreshCabinetStudioAfterDecor, refreshCabinetEdgeClodisV0, scheduleClodisRoomLightSync } from './room-cabinet-studio.js?v=20261117-studioRestore1';
+import { applyRoomCabinetStudioLook, syncAllRoomCabinetStudio, syncAllSectionTrimStudio, applySectionTrimStudioLookForSectionId, refreshCabinetStudioAfterDecor, refreshCabinetEdgeClodisV0, scheduleClodisRoomLightSync } from './room-cabinet-studio.js?v=20261211-clodisExport1';
 import {
   applyClodisV0MeshDecorFromStep5ToMesh,
   copyClodisV0VisualFromCoreToEdge,

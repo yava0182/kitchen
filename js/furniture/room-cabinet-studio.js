@@ -695,6 +695,11 @@ export function refreshCabinetEdgeIkeaV0(edgeMesh) {
   return bindCabinetMesh(edgeMesh);
 }
 
+/** Alias after ikea→clodis rename (furniture-manager imports Clodis name). */
+export function refreshCabinetEdgeClodisV0(edgeMesh) {
+  return refreshCabinetEdgeIkeaV0(edgeMesh);
+}
+
 /**
  * @param {THREE.Object3D} root
  * @param {{ syncLight?: boolean }} [_options] syncLight default true — один Soft/Spot/cavity после bind
@@ -905,6 +910,11 @@ export function scheduleIkeaRoomLightSync() {
   bumpStudioRebindTimer();
 }
 
+/** Alias after ikea→clodis rename (furniture-manager imports Clodis name). */
+export function scheduleClodisRoomLightSync() {
+  return scheduleIkeaRoomLightSync();
+}
+
 export function flushPendingCabinetStudioRebinds() {
   if (_studioRebindTimer != null) {
     clearTimeout(_studioRebindTimer);
@@ -960,8 +970,10 @@ if (typeof window !== 'undefined') {
   window.__cldApplyRoomCabinetStudioLook = applyRoomCabinetStudioLook;
   window.__cldRefreshCabinetStudioAfterDecor = refreshCabinetStudioAfterDecor;
   window.__cldRefreshCabinetEdgeIkeaV0 = refreshCabinetEdgeIkeaV0;
+  window.__cldRefreshCabinetEdgeClodisV0 = refreshCabinetEdgeClodisV0;
   window.__cldScheduleCabinetStudioRebind = scheduleCabinetStudioRebind;
   window.__cldQueueCabinetStudioRebind = scheduleCabinetStudioRebind;
+  window.__cldScheduleClodisRoomLightSync = scheduleClodisRoomLightSync;
   window.__cldScheduleIkeaRoomLightSync = scheduleIkeaRoomLightSync;
   window.__cldFlushPendingCabinetStudioRebinds = flushPendingCabinetStudioRebinds;
   /** Room openings (windows): same IKEA v0 shader as furniture, Soft/Spot cast off via opts. */
