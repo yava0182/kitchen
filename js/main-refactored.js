@@ -4,7 +4,7 @@
 // Import core modules
 import { init } from './core/init.js?v=20261118-adminWt1';
 import { animate } from './core/renderer.js?v=20261118-adminWt1';
-import { setupCameraControls } from './core/camera.js?v=20261118-plinthInset16';
+import { setupCameraControls } from './core/camera.js?v=20261211-oneBuild2b';
 
 // Needed for rounded edge geometry parity with constructor preview
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -56,7 +56,7 @@ import { initFurnitureActions } from './furniture/furniture-actions.js?v=2026110
 import { ensureDrawerCatalog33FreshFromApi } from './furniture/furniture-drawer-stack.js?v=20261102-penal1';
 
 // Import section modules
-import { cancelSectionPlacement } from './sections/section-manager.js?v=20261118-plinthInset16';
+import { cancelSectionPlacement } from './sections/section-manager.js?v=20261211-oneBuild2b';
 // [encoding cleaned]
 import './sections/window-row-model.js?v=20261102-penal1';
 import './sections/window-row-trim-apply.js?v=20261102-penal1';
@@ -68,7 +68,7 @@ import { initCabinetModal } from './modals/cabinet-modal.js';
 import { showEditRoomModal } from './room/room-manager.js?v=20261116-lCorner1050';
 
 // Room steps (wizard)
-import { initRoomSteps, getRoomStepsConfig } from './ui/room-steps.js?v=20261118-plinthInset16';
+import { initRoomSteps, getRoomStepsConfig } from './ui/room-steps.js?v=20261211-oneBuild2b';
 import { installKitchenManageUi } from './ui/kitchen-manage-panel.js?v=20261102-penal1';
 import { setRoomTotalPriceRub } from './ui/price.js?v=20261102-penal1';
 import { initPriceReportPanel } from './ui/price-report.js';
