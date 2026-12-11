@@ -1,9 +1,9 @@
 /**
- * Паз (CabinetPath) — геометрия 1:1 с рефом main_core_v2_part19 / part2 path_types / part21 p_shapes.common.
+ * Паз (CabinetPath) — геометрия 1:1 с рефом legacy-core / part2 path_types / part21 p_shapes.common.
  * Сечение → Shape, траектория → CurvePath, ExtrudeGeometry + повороты под ориентацию панели.
  */
 
-/** 7 профилей как pp.custom.path_types в рефе. */
+/** 7 профилей как legacy.path_types в рефе. */
 export const CLD_PATH_TYPES = {
   common: { name: 'Обычная', params: {} },
   cut_corners: {
@@ -327,7 +327,7 @@ export function cldPathCurveFromMm(pointsMm, unitsMm, THREE) {
 }
 
 /**
- * Реф _build_helpers / _build_spec — повороты ExtrudeGeometry под parentOrient + pathOrient + direction.
+ * Реф _cldBuildhelpers / _cldBuildspec — повороты ExtrudeGeometry под parentOrient + pathOrient + direction.
  * parentSizeMm в мм; unitsMm — делитель.
  */
 export function cldPathApplyExtrudeOrientation(geo, opts) {
@@ -383,7 +383,7 @@ export function cldPathApplyExtrudeOrientation(geo, opts) {
   return geo;
 }
 
-/** Размер сечения с учётом angle / dx_angle (реф _build_size). */
+/** Размер сечения с учётом angle / dx_angle (реф _cldBuildsize). */
 export function cldPathResolveSectionSizeMm(spec, sizeCfg, parentThickZMm, evalNum) {
   const type = String(spec?.type || 'common');
   const n = (v, fb = 0) => {

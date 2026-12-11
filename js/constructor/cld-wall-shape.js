@@ -1,5 +1,5 @@
 /**
- * Форма стенки (реф pp.custom.wall_types + CabinetWall._build_spec).
+ * Форма стенки (реф legacy.wall_types + CldWallNode._cldBuildspec).
  * Контур в мм в плоскости real_size (v: x=глубина, y=высота), затем Extrude по толщине.
  */
 

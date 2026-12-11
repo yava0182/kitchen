@@ -51,7 +51,7 @@ class ClodisBuilder {
     } catch (_) {}
   }
 
-  /** Материал полоски кромки — паритет с constructor-clodis _build_edges. */
+  /** Материал полоски кромки — паритет с constructor-clodis _cldBuildedges. */
   _buildRoomEdgeMaterial(edgeData, repeatW, repeatH, options = {}) {
     const vis = typeof window !== 'undefined' ? window.__cldRoomEdgeVisual : null;
     if (vis && typeof vis.buildRoomEdgeStripMaterial === 'function') {
@@ -3087,7 +3087,7 @@ class ClodisBuilder {
     const isTop = opening === 'top' || opening === 'simple_top';
     const isBottom = opening === 'bottom' || opening === 'simple_bottom';
 
-    // Реф. cabinet-core-ref animator_state.rotate + превью constructor-clodis:
+    // Реф. animator_state.rotate + превью constructor-clodis:
     // ось и знак — из spec.props.direction (ly/ry/…), не из pivot.x фасада.
     const dirRaw = String(
       props.direction || (isTop ? 'lx' : isBottom ? 'rx' : 'ly')
@@ -4945,7 +4945,7 @@ class ClodisBuilder {
     const roomMode = this._roomStep5Active();
     const roomInside = !templateMat && this._roomStep5InsideDecorActive();
     // Доска цоколя (plinth/cokol): как в админке — белый LDSP, не декор фасада/шага 5.
-    // g2/g3 (уголок/планка приставки): как админ CabinetWall — декор «снаружи» ИЛИ texture/id с карточки.
+    // g2/g3 (уголок/планка приставки): как админ wall-node — декор «снаружи» ИЛИ texture/id с карточки.
     const itemDecorUrl = isPlinthBoard
       ? null
       : isFacadeGroup
@@ -11565,7 +11565,7 @@ class ClodisBuilder {
   }
 
   /**
-   * Реф constructor-clodis / CabinetSection: pos на узле, rot (−deg) и conv_pivot translate на own_object.
+   * Реф constructor-clodis / section-node: pos на узле, rot (−deg) и conv_pivot translate на own_object.
    * applyTransform(pos − evaluatePivot) давал +size/2; rot на root ломал frame отверстий vs превью.
    */
   _applyFurnitureTransformRefInBlbParent(rootGroup, pos, size, rawPivotObj, rotObj) {
@@ -13768,7 +13768,7 @@ class ClodisBuilder {
     return moved;
   }
 
-  /** Планка C: шаблоны присадки из LS (админка Clodis), как fallback у CabinetFurnitureNode. */
+  /** Планка C: шаблоны присадки из LS (админка Clodis), как fallback у CldFurnitureNode. */
   _resolveFurnitureFromDrillTemplateSpec(item, parentSection) {
     const spec = item?.spec;
     if (!spec || typeof spec !== 'object') return null;
@@ -13860,7 +13860,7 @@ class ClodisBuilder {
     return false;
   }
 
-  /** Реф CabinetHole: pivot -1 → смещение на половину размера (мм). */
+  /** Реф hole-node: pivot -1 → смещение на половину размера (мм). */
   _convPivotRefMm(pivotVal, sizeDim) {
     const n = Number(pivotVal);
     if (!Number.isFinite(n)) return 0;
@@ -13868,7 +13868,7 @@ class ClodisBuilder {
   }
 
   /**
-   * Реф cabinet-core-ref CabinetHole._build_pos — координаты в мм относительно parent_size
+   * Реф CldHoleNode._cldBuildpos — координаты в мм относительно parent_size
    * (контейнер furniture «Присадка», size = s:x × s:y × s:z аниматора).
    */
   _buildHolePositionRefClodis(parentSizeMm, posMm, realSizeMm, direction, isGlobal) {
@@ -13921,7 +13921,7 @@ class ClodisBuilder {
     return { x, y, z };
   }
 
-  /** Реф CabinetHole._build_pivot — доп. сдвиг own_object (мм). */
+  /** Реф CldHoleNode._cldBuildpivot — доп. сдвиг own_object (мм). */
   _buildHolePivotOffsetRefMm(direction, realSizeMm) {
     const rx = Number(realSizeMm?.x) || 0;
     const ry = Number(realSizeMm?.y) || 0;

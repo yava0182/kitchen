@@ -1,12 +1,12 @@
 /**
- * Setup 3: шаблон (мм) → world через блок furniture на панели (как PlanPlace / CabinetFurniture).
+ * Setup 3: шаблон (мм) → world через блок furniture на панели (как legacy / CabinetFurniture).
  * Схема расстановки задаёт только станцию вдоль шва (pos.z / seamSizeKey);
  * pos.x, pos.y, rot — по типу стыка (jointIdx + orientation стойки).
  */
 import * as THREE from 'three';
 import { panelThinAxisWorld, panelThicknessMm } from '/js/joint-engine-v2.js';
 
-/** ref: CabinetHole._build_direction */
+/** ref: CldHoleNode._cldBuilddirection */
 export function remapCabinetHoleDirection(dirKey, orientationFlag) {
   const g = String(dirKey || '-z').toLowerCase();
   const f = String(orientationFlag || 'f').toLowerCase();
@@ -57,7 +57,7 @@ function _convPivotRef(pivotCode, sizeDim) {
   return (-n * sizeDim) / 2;
 }
 
-/** ref: CabinetHole._build_pos (furniture child, global=1) */
+/** ref: CldHoleNode._cldBuildpos (furniture child, global=1) */
 export function cabinetHoleBuildPosRefUnits(parentSizeMm, posMm, realSizeMm, dirRemapped, globalFlag, mmPerWorldUnit) {
   const px = Number(posMm?.x) || 0;
   const py = Number(posMm?.y) || 0;
@@ -118,7 +118,7 @@ export function cabinetHoleBuildPosRefUnits(parentSizeMm, posMm, realSizeMm, dir
   return { j, k, l };
 }
 
-/** ref: CabinetHole._build_pivot */
+/** ref: CldHoleNode._cldBuildpivot */
 export function cabinetHoleBuildPivotTranslationUnits(realSizeMm, dirRemapped, mmPerWorldUnit) {
   const rx = Number(realSizeMm?.x) || 0;
   const ry = Number(realSizeMm?.y) || 0;
@@ -222,7 +222,7 @@ function _applySeamToPosMm(pos, seamSizeKey, seamPosMm) {
 }
 
 /**
- * Якорь furniture на стойке (мм в parent_size панели) — по PlanPlace JSON.
+ * Якорь furniture на стойке (мм в parent_size панели) — по legacy JSON.
  * seamPosMm приходит из jointSchemes / calcJointSchemePositions.
  */
 export function buildSetup3FurnitureAnchor({
@@ -285,7 +285,7 @@ export function buildSetup3FurnitureAnchor({
   return { posMm, rotDeg };
 }
 
-/** ref CabinetSection._build_rot: отрицательные градусы */
+/** ref CldSectionNode._cldBuildrot: отрицательные градусы */
 function _rotateTemplateOffsetMm(offsetMm, rotDeg) {
   const m = new THREE.Matrix4();
   const e = new THREE.Euler(

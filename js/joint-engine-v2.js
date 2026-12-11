@@ -59,7 +59,7 @@ function _panelOrientation(panelRoot) {
  *
  * Стратегия (как в Bazis/PolyBoard — геометрия панели = её аналитический объём,
  * а не сумма всех мешей под нодой):
- *  1) Если у узла есть `calculated.u_size` (CabinetWallNode/CabinetFacadeNode) —
+ *  1) Если у узла есть `calculated.u_size` (CldWallNode/CldFacadeNode) —
  *     строим точный коробчатый bbox в локали own_object и применяем matrixWorld.
  *     Это исключает попадание дочерних аксессуаров/секций в bbox панели.
  *  2) Иначе пробуем найти меш с именем = name самой ноды (это «корневой»
@@ -311,7 +311,7 @@ function pairBonus(pair) {
  */
 function _isPanelNode(ch) {
   if (!ch || !ch.userData) return false;
-  // Комната: ClodisBuilder wall group (без CabinetWallNode)
+  // Комната: ClodisBuilder wall group (без CldWallNode)
   if (ch.userData.isDetail && ch.userData.__cldPivotCodes) {
     const dt = String(ch.userData.detailType || ch.userData.type || 'wall').toLowerCase();
     if (dt === 'wall' || dt === 'facade' || ch.userData.isBody || ch.userData.isFacade) return true;
@@ -320,7 +320,7 @@ function _isPanelNode(ch) {
   if (!ch.calculated || !ch.calculated.size) return false;
   const t = String(ch?.config?.type || ch?.userData?.type || '').toLowerCase();
   if (t === 'wall' || t === 'facade') return true;
-  // Доп. проверка по имени класса (CabinetWallNode/CabinetFacadeNode).
+  // Доп. проверка по имени класса (CldWallNode/CldFacadeNode).
   const cn = String(ch?.constructor?.name || '');
   if (/Wall|Facade/i.test(cn)) return true;
   return false;

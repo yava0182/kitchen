@@ -1,5 +1,5 @@
 /**
- * Стыки/крепёж: опора на кромки 1…4 и orientation (как _build_edges в CabinetWallNode),
+ * Стыки/крепёж: опора на кромки 1…4 и orientation (как _cldBuildedges в CldWallNode),
  * плюс matrixWorld own_object — без «толстая ось = min(mировой bbox)».
  *
  * Соответствие jointIdx (превью/Базис) ↔ номеру кромки v/h/f согласовано с
@@ -29,7 +29,7 @@ export function thinAxisForOrientation(orientation) {
 }
 
 /**
- * Какой физический торец (1–4) по _build_edges для данного jointIdx.
+ * Какой физический торец (1–4) по _cldBuildedges для данного jointIdx.
  */
 export function jointIdxToPanelEdgeNumber(orientation, jointIdx) {
   const o = _normO(orientation);
@@ -76,7 +76,7 @@ export function panelFaceType(orientation, jointIdx) {
 /**
  * В локали панели: центр «полной» грани (как make_cube по u_size), наруж. нормаль к плоскости,
  * длина шва/ребра на торце (для полосы) — max/min стороны прямоугольника грани.
- * Оси: как в _build_size — w=size.x, h=size.y, d=size.z.
+ * Оси: как в _cldBuildsize — w=size.x, h=size.y, d=size.z.
  */
 function _localOutwardCenterSpan(orientation, edgeNum, w, h, d, panelRoot) {
   const e = Number(edgeNum);
@@ -153,7 +153,7 @@ function _localOutwardCenterSpan(orientation, edgeNum, w, h, d, panelRoot) {
 function _getOwnObject(panelRoot) {
   if (!panelRoot || !panelRoot.userData) return null;
   if (panelRoot.userData.own_object) return panelRoot.userData.own_object;
-  // Комната (ClodisBuilder): группа стенки без CabinetWallNode
+  // Комната (ClodisBuilder): группа стенки без CldWallNode
   if (panelRoot.userData.isDetail && panelRoot.userData.__cldPivotCodes) return panelRoot;
   return null;
 }

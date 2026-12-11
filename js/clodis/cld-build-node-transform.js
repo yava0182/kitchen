@@ -1,7 +1,7 @@
 /**
  * Один интерпретатор узла JSON (админ = комната).
  *
- * Канон constructor-clodis CabinetNode:
+ * Канон constructor-clodis CldNode:
  *   world = T(pos) * R(−deg) * T(conv_pivot)
  *   conv_pivot(pivot, sizeMm) = −pivot * sizeMm / 2
  *
@@ -126,7 +126,7 @@
     return { contentOffset: off, rotDeg };
   }
 
-  /** R(−deg) на own_object — админ _build_rot. */
+  /** R(−deg) на own_object — админ _cldBuildrot. */
   function applyAdminNegRot(object3d, rotDeg, THREE_REF) {
     if (!object3d) return;
     const T = THREE_REF || root.THREE;
@@ -138,7 +138,7 @@
     if (r.z) object3d.rotateZ(-T.MathUtils.degToRad(r.z));
   }
 
-  /** Translate conv_pivot — админ _build_pivot. unitsMm=10 в iframe. */
+  /** Translate conv_pivot — админ _cldBuildpivot. unitsMm=10 в iframe. */
   function applyAdminConvPivotTranslate(object3d, pivotObj, sizeMm, unitsMm) {
     if (!object3d) return null;
     const u = Number(unitsMm) > 0 ? Number(unitsMm) : 1;

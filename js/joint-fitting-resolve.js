@@ -681,7 +681,7 @@ export function applyJointTemplateFacingFlip(yMm, zMm, dirKey, facing) {
 
 /**
  * Размещения отверстий.
- * Setup 3: сначала как реф (furniture + CabinetHole._build_pos), иначе T-кадр.
+ * Setup 3: сначала как реф (furniture + CldHoleNode._cldBuildpos), иначе T-кадр.
  * Прочие: базис от хоста (nIn, u1, u2).
  */
 export function getJointTemplatePlacementsUnified({
@@ -928,7 +928,7 @@ export function getJointTemplatePlacementsUnified({
     const basisZ = setup3Frame ? setup3Frame.eZ : u2;
     const worldDir = jointTemplateDirWorldFromFrame(dirKey, basisX, basisY, basisZ);
     // Общий frame шаблона нужен не только отверстиям: в рефе furniture и его
-    // единая 3D-модель живут в той же системе координат, что и CabinetHole.
+    // единая 3D-модель живут в той же системе координат, что и hole-node.
     // Отдаём frame для всех setup_type, а не только setup 3.
     const frameFlip = facingKey === 'outside';
     const templateFrame = {
