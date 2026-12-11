@@ -107,10 +107,9 @@ async function processTree(srcDir, destDir, baseRel, patterns, stats) {
   const entries = fs.readdirSync(srcDir, { withFileTypes: true });
   for (const ent of entries) {
     if (HARD_SKIP_DIRS.has(ent.name)) continue;
-    if (ent.name.startsWith('.') && ent.name !== '.deployignore') {
-      // не тащим .env / служебное
-      if (ent.name !== '.gitignore') continue;
-    }
+    // .deployignore только для сборки — на хост не копируем (в нём имена ignore-путей).
+    if (ent.name === '.deployignore' || ent.name === '.gitignore') continue;
+    if (ent.name.startsWith('.')) continue;
     const rel = path.join(baseRel, ent.name);
     if (shouldIgnore(rel, patterns)) continue;
     const src = path.join(srcDir, ent.name);

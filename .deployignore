@@ -42,10 +42,12 @@ js/ClodisBuilder.js
 scripts/pp-dump*
 # Backup / corrupt copies (contain old strings)
 *.bak
+*.bak*
 *.broken*
 *corrupt*
 *.bak-*
 **/*.bak
+**/*.bak*
 **/*.broken*
 **/*corrupt*
 index.html.broken*
@@ -53,4 +55,7 @@ index.html.broken*
 # Example stubs
 **/*.example
 js/Furniture.ts.example
+
+# Build-only; no need on host (paths may name ignored legacy files)
+.deployignore
 
