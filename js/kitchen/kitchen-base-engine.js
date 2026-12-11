@@ -1072,6 +1072,37 @@ export function normalizeKitchenBaseClodisTree(roots, opts) {
     if (n.pos.z == null || n.pos.z === '') n.pos.z = 0;
   };
 
+  /**
+   * НМУ: live catalog_32 «Цоколь 100 мм» (id=1 = только опоры) → угловая секция
+   * с досками «Цоколь нога» + «Цоколь поворот» (id=3, админка).
+   * Иначе в комнате видны голые ноги, а доски цоколя нет / «улетают».
+   */
+  const fixCornerPlinthCatalogRef = (n) => {
+    if (!cornerNmu || !n || typeof n !== 'object') return;
+    const et = String(n.spec?.element_type || '').toLowerCase();
+    if (et !== 'catalog_32') return;
+    const lr = String(n.layout_role || n.layoutRole || '')
+      .trim()
+      .toLowerCase();
+    const name = String(n.name || n.spec?.key || '');
+    const isPlinthSlot =
+      lr === 'plinth' || /^цокол/i.test(name) || /опор/i.test(name);
+    if (!isPlinthSlot) return;
+    const curId = String(n.spec?.id ?? n.modelId ?? '').trim();
+    // 1 = прямые опоры; пустой/устаревший — тоже на угловую карточку.
+    if (curId && curId !== '1') return;
+    n.spec = n.spec && typeof n.spec === 'object' ? { ...n.spec } : {};
+    n.spec.id = '3';
+    n.spec.key = n.spec.key || 'Секция опор 100 мм угловая левая';
+    n.modelId = '3';
+    // Сброс старого hydrate от id=1 (только ноги), чтобы build подтянул доски.
+    if (Array.isArray(n.spec.template_tree)) delete n.spec.template_tree;
+    if (Array.isArray(n.children) && n.children.length === 0) {
+      /* keep empty — hydrate fills */
+    }
+    stats.cornerPlinthSwapped = (stats.cornerPlinthSwapped || 0) + 1;
+  };
+
   const walk = (n, ancestors) => {
     if (!n || typeof n !== 'object') return;
     const anc = Array.isArray(ancestors) ? ancestors : [];
@@ -1079,6 +1110,7 @@ export function normalizeKitchenBaseClodisTree(roots, opts) {
     fixWorktopNest(n);
     fixCornerReturnAlignNeighbor(n, anc);
     fixUgolokSide(n);
+    fixCornerPlinthCatalogRef(n);
     const next = anc.concat(n);
     if (Array.isArray(n.children)) n.children.forEach((ch) => walk(ch, next));
     // Вложенный «Цоколь» (catalog_32): опоры в template_tree, не в children.
@@ -1121,7 +1153,13 @@ export function normalizeKitchenBaseClodisTree(roots, opts) {
     console.warn('[KITCHEN-ENGINE] sidePanel overlay apply failed', eOv);
   }
 
-  if (stats.legsFixed || stats.legsBound || stats.cornerReturnFixed || stats.ugolokFixed) {
+  if (
+    stats.legsFixed ||
+    stats.legsBound ||
+    stats.cornerReturnFixed ||
+    stats.ugolokFixed ||
+    stats.cornerPlinthSwapped
+  ) {
     console.log('[KITCHEN-ENGINE] normalize tree', stats);
   }
   return stats;

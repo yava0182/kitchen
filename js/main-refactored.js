@@ -2,7 +2,7 @@
 // This file replaces the monolithic main.js
 
 // Import core modules
-import { init } from './core/init.js?v=20261211-clodisTex1';
+import { init } from './core/init.js?v=20261211-cornerPlinth2';
 import { animate } from './core/renderer.js?v=20261211-clodisTex1';
 import { setupCameraControls } from './core/camera.js?v=20261211-clodisExport2';
 
@@ -17,7 +17,7 @@ if (typeof window !== 'undefined') {
 import './room-edge-visual.js?v=20261102-penal1';
 import './placement-kind-profiles.js?v=20261102-penal1';
 import './kitchen/kitchen-manufacturing-profile.js?v=20261102-penal1';
-import './kitchen/kitchen-base-engine.js?v=20261117-studioRestore2';
+import './kitchen/kitchen-base-engine.js?v=20261211-cornerPlinth2';
 import './kitchen/kitchen-side-panels-scene-adapter.js?v=20261117-studioRestore2';
 import './kitchen/kitchen-side-panels-overlay-api.js?v=20261118-overlayL6';
 import './kitchen/kitchen-section-layout.js?v=20261118-overlayL6';

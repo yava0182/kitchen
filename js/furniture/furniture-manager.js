@@ -140,7 +140,7 @@ import {
   resolveKitchenWallTopDepthMm,
   isKitchenCornerModuleGroup,
   resolveKitchenNeighborCarcassDepthMm,
-} from '../kitchen/kitchen-base-engine.js?v=20261115-upperGLeft27';
+} from '../kitchen/kitchen-base-engine.js?v=20261211-cornerPlinth2';
 import {
   isKitchenNmPlacement,
   buildKitchenCellSnap,

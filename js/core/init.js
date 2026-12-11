@@ -9,7 +9,7 @@ import '../kitchen/kitchen-joint.js?v=20261116-lCorner1050';
 import '../kitchen/kitchen-upper-g-cell.js?v=20261115-upperGTop15';
 import '../kitchen/kitchen-upper-g-place.js?v=20261117-upperGCorpusSpan1';
 import '../kitchen/kitchen-corner-cell.js?v=20261116-lCorner1050';
-import '../kitchen/kitchen-base-engine.js?v=20261117-from179';
+import '../kitchen/kitchen-base-engine.js?v=20261211-cornerPlinth2';
 import { setupCameraControls, CAMERA_FAR_MM, CAMERA_NEAR_MAX_MM, syncCameraNearClip, applyClodisEmptyRoomCamera, syncRoomEditPlanFrustum } from './camera.js?v=20261211-clodisExport2';
 import { setupEventListeners } from '../events/mouse-handler.js';
 import {

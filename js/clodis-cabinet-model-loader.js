@@ -1892,14 +1892,13 @@
     if (rz) root.rotateZ(THREE.MathUtils.degToRad(rz));
     root.updateMatrixWorld(true);
 
-    // Низ на низ слота после card rot (AABB уезжает).
+    // Низ на y=0 слота после card rot (не центр −h/2: иначе цоколь уезжает от пола).
     const box = new THREE.Box3().setFromObject(root);
     if (!box.isEmpty()) {
-      const slotH = Math.max(Number(sizeMm?.y) || 0, 1);
       const c = box.getCenter(new THREE.Vector3());
       root.position.x -= c.x;
       root.position.z -= c.z;
-      root.position.y += -slotH / 2 - box.min.y;
+      root.position.y += -box.min.y;
       root.updateMatrixWorld(true);
     }
 
@@ -2149,19 +2148,34 @@
     root.rotation.set(0, 0, 0);
     root.updateMatrixWorld(true);
 
-    // Контракт: опора XOR стык. Опора — PlanPlace/fallback. Стык не входит сюда.
+    // Контракт: опора XOR стык. Опора — Clodis seat (бывший PlanPlace); fallback — низ слота.
+    // После rename planplace→clodis index грузит clodis-load-model.js; без этого API
+    // prepareKitchenSupportLegRoot центрировал опору (−h/2…+h/2) → floor-snap поднимал
+    // модуль на h/2 и доски цоколя «улетали» вверх, ноги голые.
     if (supportLegLike && !jointHardware && !jointTemplateModel) {
+      const seatOpts = {
+        tpl,
+        entry,
+        spec: mergedSpec,
+        sizeMm,
+        treeRotDeg: prepOpts?.treeRotDeg || prepOpts?.treeRot || {},
+        pivot: prepOpts?.pivot || {},
+        supportLeg: true,
+      };
+      const cldApi = global.__cldClodisLoadModel;
+      if (cldApi && typeof cldApi.buildClodisOwnObject === 'function') {
+        const own = cldApi.buildClodisOwnObject(seatOpts);
+        if (own) {
+          own.userData = own.userData || {};
+          own.userData.cldSupportLeg = true;
+          if (modelId) own.userData.modelSpecId = modelId;
+          own.userData._cldSupportLegPrepared = true;
+          return own;
+        }
+      }
       const ppApi = global.__cldPlanPlaceLoadModel;
       if (ppApi && typeof ppApi.buildPlanPlaceOwnObject === 'function') {
-        const own = ppApi.buildPlanPlaceOwnObject({
-          tpl,
-          entry,
-          spec: mergedSpec,
-          sizeMm,
-          treeRotDeg: prepOpts?.treeRotDeg || prepOpts?.treeRot || {},
-          pivot: prepOpts?.pivot || {},
-          supportLeg: true,
-        });
+        const own = ppApi.buildPlanPlaceOwnObject(seatOpts);
         if (own) {
           own.userData = own.userData || {};
           own.userData.cldSupportLeg = true;
