@@ -374,7 +374,7 @@ function __cldNormalizeFlatCatalogShelfModuleParams(cp) {
     d.spec = { orientation: 'h', element_type: cp?.spec?.element_type, id: cp?.spec?.id };
   }
   d.children = [];
-  // PlanPlace: фурнитура не в дереве, но присадка на панели — протаскиваем схемы с карточки.
+  // legacy: фурнитура не в дереве, но присадка на панели — протаскиваем схемы с карточки.
   const js = __cldReadFlatShelfJointSchemes(cp);
   if (js && js.length) d.jointSchemes = js;
   else delete d.jointSchemes;
@@ -2100,7 +2100,7 @@ function _jointSelectedMatchesStation(frameIndex) {
 
 /** Группы распашных фасадов (анимация в iframe-превью). */
 let _cldIframeDoorSwingGroups = [];
-/** Реф pp.engine.animator_state.slide: выдвижные группы (`own_object` аниматора fn:slide). */
+/** Реф engine: выдвижные группы (`own_object` аниматора fn:slide). */
 let _cldIframeSlideGroups = [];
 
 function _cldReadDrawerNoHandleFromCatalogId(catalogId) {
@@ -2439,7 +2439,7 @@ function _disposeM3Preview() {
 }
 
 /**
- * Один путь с комнатой/цоколем: PlanPlace-own (−tree + pivot + card).
+ * Один путь с комнатой/цоколем: legacy-own (−tree + pivot + card).
  * В models3d tree пустой; card scale/pos/rot с формы. Обёртка только UNITS_MM.
  */
 function _rebuildM3PreviewFromCatalogPipeline() {
@@ -6867,7 +6867,7 @@ class CldWallNode extends CldNode {
       typeLower === 'tabletop' ||
       otLower === 'countertop' ||
       otLower === 'tabletop';
-    // type:leg (реф CabinetLegN) в дереве = model с cabinet_model SKU.
+    // type:leg (реф leg-node) в дереве = model с cabinet_model SKU.
     const sizeZnum = Number(evalExpr(p.size?.z, ctx));
     const sizeYnum = Number(evalExpr(p.size?.y, ctx));
     const thickness = isPlinthBoard && Number.isFinite(sizeZnum) && sizeZnum > 0
@@ -6912,7 +6912,7 @@ class CldWallNode extends CldNode {
     this.calculated.size.set(sizeX, sizeY, sizeZ);
     this.calculated.u_size.set(mmToU(sizeX), mmToU(sizeY), mmToU(sizeZ));
 
-    // Реф wall real_size (part19 / main ~103663): face-оси для паза/траектории.
+    // Реф wall real_size (legacy-ref / main ~103663): face-оси для паза/траектории.
     // v: x=size.z, y=size.y, z=size.x(толщина); h: x=size.x, y=size.z, z=size.y; f: = size.
     const real = new THREE.Vector3();
     switch (orientation) {
@@ -7115,7 +7115,7 @@ class CldWallNode extends CldNode {
         .catch(() => {});
     }
 
-    // Реф: spec.type = l_shape | c_l_shape → Extrude контура (видимый вырез как в PlanPlace/Базис).
+    // Реф: spec.type = l_shape | c_l_shape → Extrude контура (видимый вырез как в legacy/Базис).
     const shapeType = String(p.spec?.type || p.shape || 'common').toLowerCase();
     const useShaped =
       shapeType === 'l_shape' ||
@@ -7973,7 +7973,7 @@ class CldFillNode extends CldNode {
     }
   }
 
-  // Референс: CabinetSection._cldBuildPivot (part19 ~2752) — pivot зависит от direction
+  // Референс: CabinetSection._cldBuildPivot (legacy-ref ~2752) — pivot зависит от direction
   // Для hinges мы используем ту же таблицу, что и фасады/стенки, но с direction из spec.
   _cldBuildPivot() {
     const p = this.config || {};
@@ -8547,7 +8547,7 @@ class CldHoleNode extends CldNode {
     this.calculated.real_size = new THREE.Vector3(sx, sx, sz);
     const dir = this._cldBuildDirection();
     const size = this.calculated.size;
-    // Ref: direction-dependent size swizzle (part19:2688-2701)
+    // Ref: direction-dependent size swizzle (legacy-ref:2688-2701)
     if (dir === 'x' || dir === '-x') {
       size.set(sz, sx, sx);
     } else if (dir === 'y' || dir === '-y') {
@@ -8600,7 +8600,7 @@ class CldHoleNode extends CldNode {
     const isGlobal = this.config?.spec?.global == 1;
     const dir = this._cldBuildDirection();
     let j, k, l;
-    // Ref: CabinetHole._cldBuildPos (part19:2791-2835) — direction-dependent positioning
+    // Ref: CabinetHole._cldBuildPos (legacy-ref:2791-2835) — direction-dependent positioning
     switch (dir) {
       case 'x':
         j = (isGlobal ? (-ps.x / 2 + posZ + rs.z / 2) : -ps.x / 2) / UNITS_MM;
@@ -8661,7 +8661,7 @@ class CldHoleNode extends CldNode {
     const rs = this.calculated.real_size || this.calculated.size;
     const h = this.userData.own_object;
     if (!h) return;
-    // Ref: CabinetHole._cldBuildPivot direction table (part19:2757-2764)
+    // Ref: CabinetHole._cldBuildPivot direction table (legacy-ref:2757-2764)
     const table = {
       'x':  [-1, 0, 0, rs.z, rs.y, rs.x],
       '-x': [1, 0, 0, rs.z, rs.y, rs.x],
@@ -8723,7 +8723,7 @@ class CldHoleNode extends CldNode {
 
     if (holeLocal) {
       // 1:1 admin makeHoleObj: quat(up→dir) + центр на dir*depth/2.
-      // Legacy part19 rotate/translate давал обратный знак оси (X под чашкой / Y у Ø5).
+      // Legacy legacy-ref rotate/translate давал обратный знак оси (X под чашкой / Y у Ø5).
       const dv = _DRILL_DIR_VEC[dir] || _DRILL_DIR_VEC['-z'];
       const drillDir = new THREE.Vector3(dv[0], dv[1], dv[2]).normalize();
       mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), drillDir);
@@ -8763,7 +8763,7 @@ class CldHoleNode extends CldNode {
         this.userData.hole_cylinder_edges = null;
       }
     } else {
-      // Ref: CabinetHole._cldBuildSpec direction transforms (part19:2841-2873)
+      // Ref: CabinetHole._cldBuildSpec direction transforms (legacy-ref:2841-2873)
       switch (dir) {
         case 'x':
           geom.rotateZ(Math.PI / 2).translate(-urs.z / 2, 0, 0); break;
@@ -8816,7 +8816,7 @@ class CldHoleNode extends CldNode {
       }
     }
 
-    // Реф: стрелка направления (cone + cylinder), по умолчанию скрыта — как part19 + show_helpers у родителя furniture.
+    // Реф: стрелка направления (cone + cylinder), по умолчанию скрыта — как legacy-ref + show_helpers у родителя furniture.
     // СК шаблона: как admin makeHoleObj — стрелка + точка входа от origin (всегда видны).
     if (this.userData.arrow) {
       try {
@@ -8873,7 +8873,7 @@ class CldHoleNode extends CldNode {
 }
 
 /**
- * Узел «Паз» (type:path) — как CabinetPath в рефе (part19).
+ * Узел «Паз» (type:path) — как CabinetPath в рефе (legacy-ref).
  * pivot всегда {-1,-1,-1}; позиция (смещение по плоскости/глубине) — из свойств.
  * size.x = глубина в материал, size.y = ширина паза (подписи рефа).
  */
@@ -8936,7 +8936,7 @@ class CldPathNode extends CldNode {
     h.translateX(px / UNITS_MM);
     h.translateY(py / UNITS_MM);
     h.translateZ(pz / UNITS_MM);
-    // Реф part19: helpers паза НЕ копируют pivot own_object (wire остаётся в локали узла).
+    // Реф legacy-ref: helpers паза НЕ копируют pivot own_object (wire остаётся в локали узла).
     // Сдвиг helpers = size/2 + Extrude без −size/2 → двойной уезд / «чёрное пятно».
     const helpers = this.userData.helpers;
     if (helpers) {
@@ -9725,7 +9725,7 @@ class CldFurnitureNode extends CldNode {
   }
 
   _cldBuildSpec() {
-    // Реф: общий бокс на весь furniture не рисуем — подсветка по каждому CabinetHole (part13 show_helpers).
+    // Реф: общий бокс на весь furniture не рисуем — подсветка по каждому CabinetHole (legacy-ref show_helpers).
 
     // Как в референсе: CabinetFurniture._cldBuildSpec пустой.
     // Отладочную визуализацию отверстий включаем только при явном флаге.
@@ -10338,7 +10338,7 @@ CldFurnitureNode.prototype._cldBuildDirection =
   CldSectionNode.prototype._cldBuildDirection || CldFillNode.prototype._cldBuildDirection;
 
 /**
- * Одна линия посадки присадки (Базис Face / PlanPlace тип 1–4):
+ * Одна линия посадки присадки (Базис Face / legacy тип 1–4):
  *   origin_шаблона = якорь_на_хосте × parentSize/2 + pos
  * Хост любой: section / wall / model — меняется только кто даёт size/СК.
  * Тип 2 (L) и схемы стыка сюда не входят.
@@ -10715,7 +10715,7 @@ function __cldResolvePreviewFacadeDoorPivotOffsetMm(opts) {
 /**
  * Clodis type: animator — оболочка вращения (шаблон петли: children = model «к фасаду» + furniture, …).
  * Реф.: CabinetAnimator._cldBuildStruct — группа __animator между узлом и own_object; вращение в Clodis на animator_object.
- * Здесь own_object переносится под animator_object; поворот двери — на animator_object (как pp.engine.animator_state.rotate).
+ * Здесь own_object переносится под animator_object; поворот двери — на animator_object (как engine).
  */
 class CldAnimatorNode extends CldSectionNode {
   _cldBuildStruct() {
@@ -10872,7 +10872,7 @@ class CldAnimatorNode extends CldSectionNode {
   }
 
   /**
-   * : pp.engine.animator_state.slide — сдвигает own_object.position
+   * : engine — сдвигает own_object.position
    * по оси на size[ось]/units * ext_percent/100 * sign(direction). Направления l/r→x,
    * f→z, t/b→y (как в animations.slide).
    */
@@ -11240,16 +11240,16 @@ class ModuleRootNode extends CldNode {
   }
 }
 
-// Реестр типов (как pp.engine.item_types)
+// Реестр типов (как engine)
 const item_types = {
   module: ModuleRootNode,
   section: CldSectionNode,
-  // Реф: pp.engine.item_types['fill_section'] = CabinetFillSection.
+  // Реф: engine['fill_section'] = CabinetFillSection.
   // Без этой записи в превью узлы type:'fill_section' молча отбрасывались в _cldBuildChildren
   // (см. ветку «missing ctor»), и любое наполнение, опирающееся на них, не рендерилось.
   fill_section: CldFillSectionNode,
   wall: CldWallNode,
-  // Реф PlanPlace type:cokol / plinth — планка цоколя, геометрия как у wall (orientation f).
+  // Реф legacy type:cokol / plinth — планка цоколя, геометрия как у wall (orientation f).
   plinth: CldWallNode,
   cokol: CldWallNode,
   // Реф type:tabletop — горизонтальная плита; толщина = size.y (~38), не g0=16.
@@ -14418,7 +14418,7 @@ function _makeSoloPreviewNeighbor(panelRoot, bbox, jointIdx, outward, neighborTh
 
 /** Стыковое превью: ИСПОЛЬЗУЕТ ЕДИНЫЙ ДВИЖОК. */
 function _shouldShowJointTemplateOriginMarker(tplInfo) {
-  // По умолчанию скрыто — как в PlanPlace (видны отверстия/фурнитура, не оси шаблона).
+  // По умолчанию скрыто — как в legacy (видны отверстия/фурнитура, не оси шаблона).
   // Включить: window.__CLD_DEBUG_JOINT_ORIGIN = true
   return typeof window !== 'undefined' && window.__CLD_DEBUG_JOINT_ORIGIN === true;
 }
